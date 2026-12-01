@@ -101,6 +101,25 @@ function SourceList({ sources }: { sources?: string[] | null }) {
   );
 }
 
+function initialEditForm(entry: Entry) {
+  return {
+    question: entry.fact?.question || entry.fact?.claim_template || "",
+    claim_template: entry.fact?.claim_template || "",
+    true_number:
+      entry.fact?.true_number !== undefined && entry.fact?.true_number !== null
+        ? String(entry.fact.true_number)
+        : entry.report.trueNumber !== null && entry.report.trueNumber !== undefined
+          ? String(entry.report.trueNumber)
+          : "",
+    unit: entry.fact?.unit || entry.report.unit || "",
+    plausible_min: entry.fact?.plausible_min || "",
+    plausible_max: entry.fact?.plausible_max || "",
+    quantity_kind: entry.fact?.quantity_kind || "",
+    surprise_factor: entry.fact?.surprise_factor ?? 2,
+    context: entry.fact?.context || entry.report.explanation || "",
+  };
+}
+
 export function ReportCard({ entry }: { entry: Entry }) {
   const [copilotSnap, setCopilotSnap] = useState<{
     verdict: string;
@@ -120,29 +139,12 @@ export function ReportCard({ entry }: { entry: Entry }) {
     entry.report.trueNumber === null ? "" : String(entry.report.trueNumber),
   );
   const [showEditor, setShowEditor] = useState(false);
-  const [editForm, setEditForm] = useState({
-    question: entry.fact?.question || entry.fact?.claim_template || "",
-    claim_template: entry.fact?.claim_template || "",
-    true_number:
-      entry.fact?.true_number !== undefined && entry.fact?.true_number !== null
-        ? String(entry.fact.true_number)
-        : entry.report.trueNumber !== null && entry.report.trueNumber !== undefined
-          ? String(entry.report.trueNumber)
-          : "",
-    unit: entry.fact?.unit || entry.report.unit || "",
-    plausible_min: entry.fact?.plausible_min || "",
-    plausible_max: entry.fact?.plausible_max || "",
-    quantity_kind: entry.fact?.quantity_kind || "",
-    surprise_factor: entry.fact?.surprise_factor ?? 2,
-    context: entry.fact?.context || entry.report.explanation || "",
-  });
+  const [editForm, setEditForm] = useState(() => initialEditForm(entry));
   const [manualCandidate, setManualCandidate] = useState<NonNullable<Entry["fact"]> | null>(null);
   const [manualCandidateId, setManualCandidateId] = useState("");
-  // Revisions of the facts this card shows. When a refetch delivers a newer
-  // revision of a listed fact, the card re-renders with that content, so the
-  // tracked revision follows it; otherwise any outside edit would make every
-  // action fail with "Fact changed since review" until a reload. Candidates
-  // that appear later (a manual lookup) are captured when they first show up.
+  // Bind actions to first-seen revisions, not refreshed props: form values and
+  // review decisions may still describe the old fact. Only a successful action
+  // followed by refreshed facts starts a new review with a matching fresh form.
   const [trackedFacts, setTrackedFacts] = useState(() =>
     factRevisions([entry.fact, ...(entry.duplicateFacts ?? [])]),
   );
@@ -154,12 +156,13 @@ export function ReportCard({ entry }: { entry: Entry }) {
   const outdated = shown.some((f) =>
     trackedFacts.some((t) => t.id === f.id && t.updateTime !== f.updateTime),
   );
-  if (outdated) {
-    tracked = resetAfterResolve
-      ? shown
-      : [...shown, ...trackedFacts.filter((t) => !shown.some((f) => f.id === t.id))];
+  if (outdated && resetAfterResolve) {
+    tracked = shown;
     setTrackedFacts(tracked);
-    if (resetAfterResolve) setResetAfterResolve(false);
+    setEditForm(initialEditForm(entry));
+    setCorrected(entry.report.trueNumber === null ? "" : String(entry.report.trueNumber));
+    setCopilotSnap(null);
+    setResetAfterResolve(false);
   }
   const reviewedFacts = trackFirstSeenRevisions(tracked, [
     entry.fact,

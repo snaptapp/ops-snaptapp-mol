@@ -293,6 +293,25 @@ describe("trackFirstSeenRevisions", () => {
 });
 
 describe("ReportCard post-resolution refresh", () => {
+  it("resets edit values together with revisions after a successful resolution", () => {
+    const oldEntry = { ...makeEntry({ fact: REV_OLD_FACT, dup: REV_OLD_DUP }), duplicateFacts: [] };
+    const refreshedEntry = { ...makeEntry({ fact: REV_NEW_FACT, dup: REV_NEW_DUP }), duplicateFacts: [] };
+    if (!refreshedEntry.fact) throw new Error("Missing fixture fact");
+    refreshedEntry.fact.true_number = 88;
+
+    const openEditor = findClickHandler(invoke(ReportCard, { entry: oldEntry }), /Edit Fact Details/);
+    if (!openEditor) throw new Error("Missing edit action");
+    openEditor();
+    invoke(ReportCard, { entry: oldEntry });
+    serverHarness.mutationOptions.at(-1)?.onSuccess?.();
+    invoke(ReportCard, { entry: refreshedEntry });
+    const refreshedForm = invoke(ReportCard, { entry: refreshedEntry });
+    const numberInputs = [...walkElements(refreshedForm)]
+      .map((element) => element["props"] as Record<string, unknown>)
+      .filter((props) => props["type"] === "number" && props["step"] === "any");
+    expect(numberInputs.map((props) => props["value"])).toContain("88");
+  });
+
   it("keeps a manual candidate out of the second-stage payload once the refetch lands", async () => {
     // No listed duplicates, so the manual lookup section is shown.
     const oldEntry = { ...makeEntry({ fact: REV_OLD_FACT, dup: REV_OLD_DUP }), duplicateFacts: [] };
@@ -356,7 +375,7 @@ describe("ReportCard post-resolution refresh", () => {
 });
 
 describe("ReportCard revision snapshot", () => {
-  it("follows refreshed revisions so an outside edit does not block actions until reload", async () => {
+  it.each(["fix_number", "retire_fact", "edit_fact", "resolve_duplicate"])("keeps reviewed revisions after an outside edit for %s", async (action) => {
     const oldEntry = makeEntry({ fact: REV_OLD_FACT, dup: REV_OLD_DUP });
     const newEntry = makeEntry({ fact: REV_NEW_FACT, dup: REV_NEW_DUP });
 
@@ -365,12 +384,13 @@ describe("ReportCard revision snapshot", () => {
 
     const mutationFn = serverHarness.mutationOptions.at(-1)?.mutationFn;
     expect(mutationFn).toBeDefined();
-    await mutationFn!({ action: "fix_number", correctedNumber: 65 });
+    if (!mutationFn) throw new Error("Missing report mutation");
+    await mutationFn({ action, correctedNumber: 65, factUpdates: { true_number: 65 } });
 
     expect(serverHarness.actCalls).toHaveLength(1);
     expect(serverHarness.actCalls[0]?.data["expectedFacts"]).toEqual([
-      { id: "fact_a", updateTime: REV_NEW_FACT },
-      { id: "fact_b", updateTime: REV_NEW_DUP },
+      { id: "fact_a", updateTime: REV_OLD_FACT },
+      { id: "fact_b", updateTime: REV_OLD_DUP },
     ]);
   });
 });
