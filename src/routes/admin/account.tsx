@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import type { UserIdentity } from "@supabase/supabase-js";
-import { Badge, Button, Card, CardTitle } from "@/index";
+import { Badge, Card, CardTitle } from "@/index";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHead } from "@/admin/AdminShell";
 import { linkErrorMessage, matchesSignInProvider, PENDING_LINK_KEY } from "@/lib/account-linking";
@@ -11,9 +11,9 @@ export const Route = createFileRoute("/admin/account")({
   head: () => ({
     meta: [
       { title: "Account Settings — More or Less Admin" },
-      { name: "description", content: "Connect sign-in methods to your More or Less admin account." },
+      { name: "description", content: "See which sign-in methods work for your More or Less admin account." },
       { property: "og:title", content: "Account Settings — More or Less Admin" },
-      { property: "og:description", content: "Manage connected sign-in methods." },
+      { property: "og:description", content: "See which sign-in methods work for your admin account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -31,15 +31,17 @@ const PROVIDERS = [
 
 function AccountPage() {
   const [identities, setIdentities] = useState<UserIdentity[]>([]);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const [notice, setNotice] = useState<string | null>(null);
-
   const load = useCallback(async () => {
-    const { data, error: err } = await supabase.auth.getUserIdentities();
+    const [{ data, error: err }, { data: userData }] = await Promise.all([
+      supabase.auth.getUserIdentities(),
+      supabase.auth.getUser(),
+    ]);
     if (err) setError(linkErrorMessage("load", err.message));
-    else setIdentities(data?.identities ?? []);
+    else { setError(null); setIdentities(data?.identities ?? []); }
+    setEmail(userData.user?.email ?? "");
     // Discard legacy sign-in-as-link markers; never sign out the current account.
     window.sessionStorage.removeItem(PENDING_LINK_KEY);
   }, []);
@@ -50,64 +52,28 @@ function AccountPage() {
     return () => data.subscription.unsubscribe();
   }, [load]);
 
-  async function link(provider: "google" | "apple" | "microsoft" | "lovable") {
-    setBusy(provider); setError(null); setNotice(null);
-    const label = PROVIDERS.find((p) => p.id === (provider === "microsoft" ? "azure" : provider))?.label ?? provider;
-    try {
-      if (provider === "lovable") {
-        setError("Lovable supports sign-in, but connecting it to another existing account isn't available. Your current sign-in hasn't changed.");
-        return;
-      }
-      // Check the real linking endpoint without navigating or replacing the session.
-      // Managed OAuth's signInWithOAuth is not a link operation.
-      const { error: linkError } = await supabase.auth.linkIdentity({
-        provider: provider === "microsoft" ? "azure" : provider,
-        options: { skipBrowserRedirect: true, redirectTo: new URL("/auth", window.location.origin).href },
-      });
-      setError(linkError
-        ? linkErrorMessage("provider", linkError.message, label)
-        : `${label} account linking through managed sign-in isn't available yet. Your current sign-in hasn't changed.`);
-    } catch (e) {
-      setError(linkErrorMessage("provider", e instanceof Error ? e.message : String(e), label));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function unlink(identity: UserIdentity) {
-    if (identities.length < 2) { setError("Keep at least one sign-in method connected."); return; }
-    setBusy(identity.provider); setError(null); setNotice(null);
-    const { error: err } = await supabase.auth.unlinkIdentity(identity);
-    if (err) setError(linkErrorMessage("unlink", err.message));
-    else setNotice("Sign-in method disconnected.");
-    await load();
-    setBusy(null);
-  }
-
   return (
     <>
       <PageHead title="ACCOUNT SETTINGS" />
       <Card>
-        <CardTitle>SIGN-IN METHODS</CardTitle>
-        <p className="admin-auth-copy">Additional account linking is currently unavailable. Your existing connected methods still work for sign-in.</p>
+        <CardTitle>YOUR SIGN-IN</CardTitle>
+        {email ? <p className="admin-auth-copy">Signed in as <strong>{email}</strong>.</p> : null}
         {error ? <p className="admin-error" role="alert">{error}</p> : null}
-        {notice ? <p className="admin-auth-notice" role="status">{notice}</p> : null}
         <ul className="admin-account-methods">
           {PROVIDERS.map((p) => {
-            const identity = identities.find((i) => matchesSignInProvider(i.provider, p.id));
+            const active = identities.some((i) => matchesSignInProvider(i.provider, p.id));
             return (
               <li key={p.id}>
                 <span>{p.label}</span>
-                {identity ? <Badge tone="lime">CONNECTED</Badge> : <Badge>NOT CONNECTED</Badge>}
-                {p.id === "email" ? null : identity ? (
-                  <Button variant="ghost" size="sm" disabled={busy !== null} onClick={() => void unlink(identity)}>DISCONNECT</Button>
-                ) : (
-                  <Button size="sm" disabled={busy !== null} onClick={() => void link(p.id === "azure" ? "microsoft" : p.id)}>{busy === (p.id === "azure" ? "microsoft" : p.id) ? "CHECKING…" : "CONNECT"}</Button>
-                )}
+                {active ? <Badge tone="lime">ACTIVE</Badge> : <Badge>NOT USED</Badge>}
               </li>
             );
           })}
         </ul>
+        <p className="admin-auth-copy">
+          To sign in a different way, add that account's email as an admin in{" "}
+          <Link to="/admin/roles" className="admin-inline-link">Roles &amp; access</Link>, then use it on the sign-in screen.
+        </p>
       </Card>
     </>
   );

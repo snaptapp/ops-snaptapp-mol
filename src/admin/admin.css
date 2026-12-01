@@ -1554,6 +1554,8 @@ th .admin-infotip:focus-visible .admin-infotip-content,
 .admin-account-methods { list-style: none; padding: 0; margin: var(--ds-arena-space-4) 0 0; display: grid; gap: var(--ds-arena-space-3); }
 .admin-account-methods li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-arena-space-3); padding: var(--ds-arena-space-3); border: 1px solid var(--ds-arena-color-border); border-radius: var(--ds-arena-radius-md); }
 .admin-account-methods li > span { flex: 1 1 140px; min-width: 0; font-weight: 700; }
+.admin-account-methods li > .ds-badge { flex: 0 0 auto; width: auto; }
+.admin-account-methods + .admin-auth-copy { margin-top: var(--ds-arena-space-4); }
 .admin-auth-providers { display: grid; gap: var(--ds-arena-space-2); }
 
 /* Review pass: keep short status labels and row actions on one line in wide tables. */
