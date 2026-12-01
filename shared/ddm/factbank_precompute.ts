@@ -53,6 +53,43 @@ export function numericConstraintsPayload(
   return out;
 }
 
+/** Decode the compact generated distractor inventory. Returns undefined on
+ * malformed input so the persisted precompute hint loses authority and live
+ * derivation remains the safe fallback. */
+export function decodeCompactBankDistractors(encoded: unknown): BankDistractor[] | undefined {
+  if (typeof encoded !== "string") return undefined;
+  if (encoded === "") return [];
+  const out: BankDistractor[] = [];
+  const records = encoded.split(";");
+  for (const record of records) {
+    const parts = record.split("|");
+    if (parts.length !== 5) return undefined;
+    const [surpriseText, sideCode, presented, remedyEncoded, tierText] = parts;
+    if (!/^[0-3]$/.test(surpriseText)) return undefined;
+    if (sideCode !== "M" && sideCode !== "L") return undefined;
+    if (!isCanonicalToken(presented)) return undefined;
+    if (tierText !== "" && !/^\d+$/.test(tierText)) return undefined;
+    let remedy: string | undefined;
+    if (remedyEncoded !== "") {
+      try {
+        remedy = decodeURIComponent(remedyEncoded);
+      } catch {
+        return undefined;
+      }
+      if (remedy === "") return undefined;
+    }
+    const entry: BankDistractor = {
+      surprise_factor: Number(surpriseText),
+      side: sideCode === "M" ? "MORE" : "LESS",
+      presented_number: presented,
+    };
+    if (remedy !== undefined) entry.remedy_stage = remedy;
+    if (tierText !== "") entry.calibration_tier = Number(tierText);
+    out.push(entry);
+  }
+  return out;
+}
+
 /** The snake_case, exact-token block stored in the exported fact bank. */
 export interface BankDerivationBlock {
   model_version: string;
@@ -228,10 +265,11 @@ export function toPrecomputedDerivation(
   if (!isCanonicalToken(block.plausible_min) || !isCanonicalToken(block.plausible_max)) {
     return undefined;
   }
-  if (!Array.isArray(block.distractors)) return undefined;
+  const rawDistractors = block.distractors;
+  if (!Array.isArray(rawDistractors)) return undefined;
 
   const distractors: PrecomputedDistractor[] = [];
-  for (const d of block.distractors) {
+  for (const d of rawDistractors) {
     if (!d || typeof d !== "object") continue;
     if (!Number.isInteger(d.surprise_factor) || d.surprise_factor < 0 || d.surprise_factor > 3) continue;
     if (d.side !== "MORE" && d.side !== "LESS") continue;

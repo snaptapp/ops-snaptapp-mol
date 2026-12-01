@@ -94,6 +94,8 @@ const UPSTREAM_PRODUCER_ADDITIONS = [
   "agent-go/gemini_text.go",
   "agent-go/reverify.go",
   "agent-go/tavily_mcp.go",
+  "scripts/build_compact_fact_bank.mjs",
+  "src/factbank_compact.ts",
 ];
 
 interface FixtureManifest {

@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current
+- [x] Synchronize shared game artifacts at upstream 273d16be19628d7f7edc483d8aea94193d6ccb8b; 28 artifact destinations verified, live production freshness passed, 22 regression tests passed, and automatic preview build OK.
 - [x] Synchronize shared game artifacts at upstream 0f822c3a3719c86bf4bbcc72b56b9d821f05fb76; exact generated copies and 28 destinations verified, production freshness passed, 771 tests passed, automatic preview build OK.
 - [ ] Rerun canonical production build — this sandbox uses automatic preview builds and disallows manual app builds; awaits the canonical Cloudflare build pipeline after code sync.
 - [x] Apply attached design-system controls across shared exports and dashboard navigation; restore display hierarchy while preserving mobile wrapping and existing actions.
