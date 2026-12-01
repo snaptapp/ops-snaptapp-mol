@@ -23,6 +23,7 @@
 17. **Shared UI:** The app entry re-exports attached design-system controls and loads its theme after legacy compatibility tokens, so existing screens use the managed components without rewriting their behavior. Keep mobile wrapping and touch accommodations, but let the attached components own typography and visual variants.
 18. **Strategist context:** Keep Daily Blitz editor snapshots in user-role reference messages outside history truncation, never in system instructions, so editor text cannot acquire instruction authority.
 19. **Review revisions:** Report cards retain first-seen fact revisions across background refreshes; only a successful resolution followed by changed facts resets revisions and edit values together, so stale reviews cannot overwrite concurrent changes.
+20. **Test concurrency:** Cap Vitest at two workers so property tests do not exhaust resources shared with the preview; retain existing timeout and assertion budgets.
 
 
 ## Essential Commands
