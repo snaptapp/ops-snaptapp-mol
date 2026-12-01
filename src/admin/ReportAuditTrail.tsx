@@ -16,6 +16,7 @@ export function ReportAuditTrail({ reportId }: { reportId: string }) {
   });
   return (
     <details
+      className="admin-audit-fold"
       style={{ marginTop: "var(--ds-arena-space-3)" }}
       onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
     >

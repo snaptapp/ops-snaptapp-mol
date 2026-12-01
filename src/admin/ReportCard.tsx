@@ -334,11 +334,11 @@ export function ReportCard({ entry }: { entry: Entry }) {
         </dd>
         <dt>Presented</dt>
         <dd>
-          {report.presentedNumber ?? "Not recorded"} {report.unit}
+          {report.presentedNumber == null ? "Not recorded" : `${report.presentedNumber} ${report.unit ?? ""}`.trim()}
         </dd>
         <dt>Stored true</dt>
         <dd>
-          {report.trueNumber ?? "Not recorded"} {report.unit}
+          {report.trueNumber == null ? "Not recorded" : `${report.trueNumber} ${report.unit ?? ""}`.trim()}
         </dd>
         <dt>Player guess</dt>
         <dd>
@@ -407,6 +407,7 @@ export function ReportCard({ entry }: { entry: Entry }) {
                 href={`/admin/facts?search=${entry.fact.id}`}
                 target="_blank"
                 rel="noreferrer"
+                className="admin-inline-link"
                 style={{ fontSize: "0.85em", color: "#10b981", textDecoration: "underline" }}
               >
                 Open in Fact Bank ↗

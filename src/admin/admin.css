@@ -1555,3 +1555,49 @@ th .admin-infotip:focus-visible .admin-infotip-content,
 .admin-account-methods li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-arena-space-3); padding: var(--ds-arena-space-3); border: 1px solid var(--ds-arena-color-border); border-radius: var(--ds-arena-radius-md); }
 .admin-account-methods li > span { flex: 1 1 140px; min-width: 0; font-weight: 700; }
 .admin-auth-providers { display: grid; gap: var(--ds-arena-space-2); }
+
+/* Review pass: keep short status labels and row actions on one line in wide tables. */
+@media (min-width: 901px) {
+  .admin-table .ds-badge,
+  .admin-table .admin-row-actions .ds-button { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+}
+
+.admin-audit-fold > summary > * { display: inline; }
+
+@media (max-width: 900px) {
+  /* Touch targets: compact controls grow to the shared minimum control height. */
+  .admin-shell .ds-button--sm,
+  .admin-shell .admin-menu-toggle { min-height: var(--ds-arena-control-min-height); }
+  .admin-inline-link,
+  .admin-audit-fold > summary { display: inline-flex; align-items: center; gap: var(--ds-arena-space-2); min-height: var(--ds-arena-control-min-height); }
+  .admin-audit-fold > summary { display: flex; }
+  .admin-audit-fold > summary::before { content: "▸"; color: var(--ds-arena-color-text-muted); }
+  .admin-audit-fold[open] > summary::before { content: "▾"; }
+  .admin-audit-fold > summary::-webkit-details-marker { display: none; }
+  .admin-card-table td > .ds-badge { justify-self: start; }
+
+  /* Launch modes: one labelled card per mode instead of a sideways-scrolling table. */
+  .admin-launch-table, .admin-launch-table tbody { display: block; width: 100%; min-width: 0; }
+  .admin-launch-table thead { display: none; }
+  .admin-launch-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ds-arena-space-2);
+    padding: var(--ds-arena-space-3);
+    border-bottom: 1px solid var(--ds-arena-color-border-subtle);
+  }
+  .admin-launch-table tbody tr:last-child { border-bottom: 0; }
+  .admin-launch-table tbody th { grid-column: 1 / -1; padding: 0; background: none; white-space: normal; }
+  .admin-launch-table tbody td { display: grid; gap: var(--ds-arena-space-1); padding: 0; border: 0; text-align: left !important; }
+  .admin-launch-table tbody td::before {
+    content: attr(data-label);
+    color: var(--ds-arena-color-text-muted);
+    font-family: var(--ds-arena-font-mono);
+    font-size: var(--ds-arena-text-xs);
+    text-transform: uppercase;
+  }
+
+  /* Sitemap rows: show the whole address rather than cutting it off. */
+  .admin-sitemap-row .admin-bar-row__name { grid-column: 1 / -1; white-space: normal; overflow-wrap: anywhere; }
+  .admin-sitemap-row { grid-template-columns: minmax(0, 1fr) auto !important; }
+}

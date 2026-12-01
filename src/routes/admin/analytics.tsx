@@ -133,7 +133,7 @@ function LaunchModes({
       ) : null}
       {total === 0 ? <p className="admin-empty">No launch-mode results in this window.</p> : null}
       <div className="admin-table-wrap" style={{ marginTop: "var(--ds-arena-space-3)" }}>
-      <table className="admin-table">
+      <table className="admin-table admin-launch-table">
         <thead>
           <tr>
             <th scope="col" style={{ textAlign: "left" }}>Mode</th>
@@ -325,7 +325,7 @@ function SearchConsole() {
                 </p>
               ) : (
                 data.sitemaps.map((sitemap) => (
-                  <div key={sitemap.path} className="admin-bar-row" style={{ gridTemplateColumns: "minmax(0, 2fr) auto auto" }}>
+                  <div key={sitemap.path} className="admin-bar-row admin-sitemap-row" style={{ gridTemplateColumns: "minmax(0, 2fr) auto auto" }}>
                     <span className="admin-bar-row__name" title={sitemap.path}>{sitemap.path}</span>
                     <span style={{ color: "var(--ds-arena-color-text-muted)", fontSize: 13 }}>
                       {sitemap.lastSubmitted ? `Submitted ${new Date(sitemap.lastSubmitted).toLocaleDateString()}` : "Not submitted yet"}
