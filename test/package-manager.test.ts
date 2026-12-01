@@ -145,6 +145,33 @@ describe("competing package-manager files (Requirement 1.3)", () => {
   });
 });
 
+describe("production clean-install consistency", () => {
+  it("keeps lockfile root dependency requirements in sync with the manifest", () => {
+    type Manifest = {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    const manifest = JSON.parse(readRepoFile("package.json")) as Manifest;
+    const lock = JSON.parse(readRepoFile("package-lock.json")) as {
+      packages: Record<string, Manifest>;
+    };
+    const root = lock.packages[""];
+    expect(root).toBeDefined();
+    expect(root?.dependencies).toEqual(manifest.dependencies);
+    expect(root?.devDependencies).toEqual(manifest.devDependencies);
+  });
+
+  it("accepts all locked package versions for an npm clean install", () => {
+    const result = spawnSync("npm", ["ci", "--dry-run", "--ignore-scripts", "--offline", "--no-audit", "--no-fund"], {
+      cwd: repoRoot,
+      encoding: "utf8",
+      timeout: 30_000,
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.status, result.stderr).toBe(0);
+  }, 40_000);
+});
+
 describe(".npmrc native-build determinations (Requirement 1.4)", () => {
   const npmrc = readRepoFile(".npmrc");
   const lines = npmrc.split("\n");
