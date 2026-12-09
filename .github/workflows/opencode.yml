@@ -70,11 +70,14 @@ jobs:
       # token so ad-hoc `gh` writes appear as github-actions[bot].
       # `job-started-at` anchors the 40-minute agent budget to job start so the
       # retry and the guard still run inside the 45-minute job limit.
-      # Review and fix use the Fireworks connection through OpenCode Console.
+      # Review and fix call Fireworks Nexus Auto directly; OPENCODE_API_KEY must
+      # hold a Nexus fw_ key and is only ever sent to api.fireworks.ai.
       - name: Run opencode
         uses: tonythethompson/opencode-review-threads@60b758e085ed77e4d0f6f8c1ab8524b03691d95f # v1.6.0
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENCODE_CONFIG_CONTENT: >-
+            {"provider":{"console-fireworks-ai":{"name":"Fireworks Nexus","env":["OPENCODE_API_KEY"],"npm":"@ai-sdk/openai-compatible","options":{"baseURL":"https://api.fireworks.ai/inference/v1","apiKey":"{env:OPENCODE_API_KEY}"},"models":{"auto":{"name":"Nexus Auto"}}}}}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Job token (not the GH_TOKEN PAT) so the agent's ad-hoc `gh` writes
           # post as github-actions[bot]; the CLI's own writes use the app token.
