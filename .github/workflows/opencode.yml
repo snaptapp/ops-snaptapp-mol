@@ -72,7 +72,7 @@ jobs:
       # retry and the guard still run inside the 45-minute job limit.
       # Review and fix use the Fireworks connection through OpenCode Console.
       - name: Run opencode
-        uses: tonythethompson/opencode-review-threads@60b758e085ed77e4d0f6f8c1ab8524b03691d95f # v1.6.0
+        uses: tonythethompson/opencode-review-threads@f5151e6b2abfbe0630950cbc70ad251bae8761fe # main
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
