@@ -58,7 +58,7 @@ Two npm scripts invoke the gate:
 
 ```sh
 npm run gate     # the gate alone — exits with the gate's status, writes no build output
-npm run build    # node scripts/quality-gate.mjs && vite build
+npm run build    # node scripts/quality-gate.mjs && node scripts/predeploy-freshness.mjs && cf build
 ```
 
 `npm run deploy` reaches it through `build`. Run `npm run gate` before pushing to reproduce the CI and
@@ -95,13 +95,17 @@ links are inferred rather than observed. Recorded so a later reader does not mis
 
 Confirmed by configuration and local scripts:
 
-- `package.json` → `"build": "node scripts/quality-gate.mjs && vite build"`. The `&&` short-circuits, so
-  a non-zero gate exit means `vite build` never runs.
+- `package.json` → `"build": "node scripts/quality-gate.mjs && node scripts/predeploy-freshness.mjs && cf build"`.
+  The `&&` short-circuits, so a non-zero gate exit means `cf build` never runs.
 - `scripts/quality-gate.mjs` exits with the failing member's status (`process.exit(outcome.exitCode)`)
   and never writes to `dist/` — it produces no build output at all, failing or passing.
-- Workers Builds project `ops-snaptapp-mol` is currently configured with build command `npm run build` and deploy
-  command `npx wrangler deploy` (target after merge: `npx cf deploy --prebuilt`, see [Continuous deployment](#continuous-deployment-cloudflare-workers-builds)).
+- Workers Builds project `ops-snaptapp-mol` runs build command `npm run build`. Its deploy command must be
+  `npx cf deploy --prebuilt` and its non-production deploy `npx cf workers versions create --prebuilt`
+  (see [Continuous deployment](#continuous-deployment-cloudflare-workers-builds)).
   Workers Builds runs the deploy command only after the build command exits 0.
+- **Merge order matters.** This PR deletes `wrangler.jsonc` and drops `wrangler` from the dependencies, so
+  update those two dashboard commands **before** merging into `main`. Until the dashboard is updated it
+  still holds `npx wrangler deploy`, and a run that reaches that step can fail.
 
 Confirmed by real check runs (`gh api`, GitHub App `cloudflare-workers-and-pages`):
 
