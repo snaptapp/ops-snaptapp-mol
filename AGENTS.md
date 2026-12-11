@@ -48,19 +48,19 @@ ntn workers list
 cd notion-workers/more-or-less-factbank
 ntn workers deploy --name more-or-less-factbank --yes
 ntn workers env set OPS_API_BASE_URL=https://ops.snaptapp.us OPS_ASSISTANT_SECRET=...
-tntn workers env list
+ntn workers env list
 
 # Code updates keep the remote env.
 ntn workers deploy
 
 # Remote smoke uses the worker env. --local reads .env instead.
-tn workers exec factbank_health -d '{}'
-tn workers exec factbank_health --local -d '{}'
+ntn workers exec factbank_health -d '{}'
+ntn workers exec factbank_health --local -d '{}'
 
 # Inspector, once, from notion-workers/cloudflare-state-inspector.
-tntn workers deploy --name cloudflare-state-inspector --yes
-tntn workers env set CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=...
-tntn workers exec production_health -d '{"project":"more-or-less"}'
+ntn workers deploy --name cloudflare-state-inspector --yes
+ntn workers env set CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=...
+ntn workers exec production_health -d '{"project":"more-or-less"}'
 ```
 
 From the repo root, pass `--worker-id 01a0fb75-8c71-77fc-b769-0d2f008a8bd9` to `env` and `exec` for the factbank worker. The matching Admin secret is `npx cf workers secrets update OPS_ASSISTANT_SECRET --worker ops-snaptapp-mol --type secret_text`. The hostname `ops.snaptapp.us` is that worker, and `cloudflare.config.ts` configures the Worker. The retired `tanstack-start-app` Worker serves nothing.
