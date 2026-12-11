@@ -43,7 +43,7 @@ Notion Custom Agent:
 
 | Place | Env var | Role |
 | --- | --- | --- |
-| Cloudflare Worker `more-or-less-ops` (ops.snaptapp.us) | `OPS_ASSISTANT_SECRET` | Server gate for `/api/internal/ops/*` |
+| Cloudflare Worker `ops-snaptapp-mol` (ops.snaptapp.us) | `OPS_ASSISTANT_SECRET` | Server gate for `/api/internal/ops/*` |
 | Notion worker `more-or-less-factbank` | `OPS_ASSISTANT_SECRET` | Same value; sent as `Authorization: Bearer …` |
 | Notion worker | `OPS_API_BASE_URL` | `https://ops.snaptapp.us` |
 
@@ -69,7 +69,7 @@ Call this value `SECRET` below. Do not commit it. Do not put it in chat logs if 
 
 ## Step 2 — Admin Worker (Cloudflare)
 
-From `more-or-less-admin` root (must be authenticated with `cf auth login` to the account that owns `more-or-less-ops`):
+From `more-or-less-admin` root (must be authenticated with `cf auth login` to the account that owns `ops-snaptapp-mol`):
 
 ```sh
 cd <path>/more-or-less-admin
@@ -77,7 +77,7 @@ npx cf workers secrets update OPS_ASSISTANT_SECRET --worker ops-snaptapp-mol --t
 # paste SECRET when prompted
 ```
 
-Or: Cloudflare Dashboard → Workers → **`more-or-less-ops`** → Settings → Variables and Secrets → add secret `OPS_ASSISTANT_SECRET`.
+Or: Cloudflare Dashboard → Workers → **`ops-snaptapp-mol`** → Settings → Variables and Secrets → add secret `OPS_ASSISTANT_SECRET`.
 
 Verify the API gate (expect `200` JSON, not `503` / `401`):
 
