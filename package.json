@@ -57,7 +57,7 @@
   "private": true,
   "scripts": {
     "build": "node scripts/quality-gate.mjs && node scripts/predeploy-freshness.mjs && cf build",
-    "build:dev": "node scripts/quality-gate.mjs && cf build --mode development",
+    "build:dev": "node scripts/quality-gate.mjs && cf build",
     "cf-typegen": "cf workers types",
     "check:artifact-freshness": "node scripts/check-artifact-freshness.mjs",
     "check:artifacts": "node scripts/check-shared-artifacts.mjs",
