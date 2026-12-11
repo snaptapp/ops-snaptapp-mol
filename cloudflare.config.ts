@@ -20,7 +20,7 @@ export default defineConfig({
 			// Project ids and the Firebase *web* API key are publishable. Real
 			// credentials stay in Worker secrets (FIREBASE_SERVICE_ACCOUNT_JSON,
 			// GO_AGENT_SERVICE_ACCOUNT_JSON, ADMIN_EMAIL_ALLOWLIST via
-			// `cf workers secrets update <NAME> --worker more-or-less-ops --type secret_text`).
+			// `cf workers secrets update <NAME> --worker ops-snaptapp-mol --type secret_text`).
 			FIREBASE_PROJECT_ID: bindings.text("more-or-less-505908"),
 			GOOGLE_CLOUD_PROJECT: bindings.text("more-or-less-505908"),
 			FIREBASE_WEB_API_KEY: bindings.text("AIzaSyBLNZLQZkus4CutqPTS7LmfVDD0rao2qwo"),

@@ -352,7 +352,7 @@ describe("Requirement 7.5: Deploy_Script skips cf when the gate fails", () => {
   it("runs the build (and thus the gate) before cf, sequenced with &&", () => {
     // `deploy` reaches the gate through `build`; the same `&&` that gates cf build
     // therefore also gates `cf deploy`.
-    expect(scripts["deploy"]).toBe("npm run build && cf deploy");
+    expect(scripts["deploy"]).toBe("npm run build && cf deploy --prebuilt");
 
     // The gate must sit inside `build`, ahead of the cf build step.
     expect(scripts["build"]).toMatch(/^node scripts\/quality-gate\.mjs &&/);

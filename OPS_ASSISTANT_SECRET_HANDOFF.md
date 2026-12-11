@@ -73,7 +73,7 @@ From `more-or-less-admin` root (must be authenticated with `cf auth login` to th
 
 ```sh
 cd <path>/more-or-less-admin
-npx cf workers secrets update OPS_ASSISTANT_SECRET --worker more-or-less-ops --type secret_text
+npx cf workers secrets update OPS_ASSISTANT_SECRET --worker ops-snaptapp-mol --type secret_text
 # paste SECRET when prompted
 ```
 
