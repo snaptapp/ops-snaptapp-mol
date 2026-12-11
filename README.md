@@ -71,17 +71,17 @@ an "ignored" diagnostic to stderr. `Lint_Step` is deliberately run without `--ma
 ESLint errors fail the gate, warnings alone (3 today) do not.
 
 **A gate failure blocks the deploy.** Workers Builds project `more-or-less-ops` runs `npm run build`
-and then `npx wrangler deploy`. A non-zero gate exit fails the build, so the deploy command never
+and then `npx cf deploy`. A non-zero gate exit fails the build, so the deploy command never
 runs, no new Worker version is uploaded, and the previously deployed version keeps serving
 `ops.snaptapp.us`; the `Workers Builds: more-or-less-ops` check run reports the failure. Locally,
-`npm run deploy` skips `wrangler` the same way.
+`npm run deploy` skips `cf deploy` the same way.
 
 **CI.** `.github/workflows/ci.yml` runs on every push: checkout → Node (from `.node-version`) →
 `npm ci` → `npm run gate`, on the GitHub-hosted **`ubuntu-latest`** runner. The `CI / Quality gate`
 check-run conclusion mirrors the gate exit code. This workflow makes the result visible early — the
 gate inside `npm run build` is what actually blocks the deploy.
 
-**Emergency deploys.** If the portal must be deployed by invoking `npx wrangler deploy` directly,
+**Emergency deploys.** If the portal must be deployed by invoking `npx cf deploy` directly,
 bypassing the build and deploy scripts, record it in [`EMERGENCY_DEPLOYS.md`](EMERGENCY_DEPLOYS.md):
 the deployed commit id, the operator, the reason for the bypass, and every gate member that was
 failing or not run. `main` must return to a passing gate within 24 hours of that entry. The log is
@@ -100,7 +100,7 @@ Confirmed by configuration and local scripts:
 - `scripts/quality-gate.mjs` exits with the failing member's status (`process.exit(outcome.exitCode)`)
   and never writes to `dist/` — it produces no build output at all, failing or passing.
 - Workers Builds project `more-or-less-ops` is configured with build command `npm run build` and deploy
-  command `npx wrangler deploy` (see [Continuous deployment](#continuous-deployment-cloudflare-workers-builds)).
+  command `npx cf deploy` (see [Continuous deployment](#continuous-deployment-cloudflare-workers-builds)).
   Workers Builds runs the deploy command only after the build command exits 0.
 
 Confirmed by real check runs (`gh api`, GitHub App `cloudflare-workers-and-pages`):
@@ -114,7 +114,7 @@ Not yet observed — awaiting a real failing run:
 
 - Every recorded run predates this gate (the gate work is uncommitted as of this note), so no run has
   exercised a non-zero `npm run build`. That the pipeline then **fails the build, skips
-  `npx wrangler deploy`, uploads no new Worker version, leaves the prior version serving
+  `npx cf deploy`, uploads no new Worker version, leaves the prior version serving
   `ops.snaptapp.us`, and reports that check run with conclusion `failure`** follows from the build/deploy
   command split above and from Workers Builds' documented behavior. It is not an observation made here.
 
@@ -123,11 +123,11 @@ To verify once the gate has landed on `main` and a build has failed:
 ```sh
 gh api repos/snaptapp/more-or-less-admin/commits/<sha>/check-runs \
   --jq '.check_runs[] | select(.name == "Workers Builds: more-or-less-ops") | {conclusion, details_url}'
-npx wrangler deployments list   # the active version should still be the pre-failure one
+npx cf workers deployments list   # the active version should still be the pre-failure one
 ```
 
 Expect `"conclusion": "failure"`, a Cloudflare build log ending at the gate's failing-member report with
-no `vite build` or `wrangler deploy` output after it, and `ops.snaptapp.us` still served by the version
+no `vite build` or `cf deploy` output after it, and `ops.snaptapp.us` still served by the version
 deployed before the failing push.
 
 ### Tracked ratchet artifacts
@@ -179,10 +179,10 @@ ntn workers exec production_health -d '{"project":"more-or-less"}'
 From the repo root, add `--worker-id 01a0fb75-8c71-77fc-b769-0d2f008a8bd9` on factbank `env` and `exec` commands. Put the same `OPS_ASSISTANT_SECRET` on the live ops Worker:
 
 ```sh
-npx wrangler secret put OPS_ASSISTANT_SECRET --name more-or-less-ops
+npx cf workers secrets update OPS_ASSISTANT_SECRET --worker more-or-less-ops --type secret_text
 ```
 
-`ops.snaptapp.us` is served by `more-or-less-ops`, which is also the `name` in `wrangler.jsonc`. The retired `tanstack-start-app` Worker has no hostname; secrets on it reach nothing. Do not reuse `OPS_CRON_SECRET` or set `OPS_ASSISTANT_ALLOW_CRON_FALLBACK` in production. Do not commit or print either secret.
+`ops.snaptapp.us` is served by `more-or-less-ops`, which is configured in `cloudflare.config.ts`. The retired `tanstack-start-app` Worker has no hostname; secrets on it reach nothing. Do not reuse `OPS_CRON_SECRET` or set `OPS_ASSISTANT_ALLOW_CRON_FALLBACK` in production. Do not commit or print either secret.
 
 The CLI cannot connect workers to the agent or enable their tools. In Notion, open **More-or-Less Ops Assistant** → Settings → Tools and access and enable the worker tools. The instructions themselves are the agent's Instructions page (`fb6dfb7d-5260-4ca8-abc1-5d2a3a998f8a`). Replace that page from `notion-workers/AGENT_INSTRUCTIONS.md`:
 
@@ -198,15 +198,15 @@ ntn api -X PATCH /v1/pages/fb6dfb7d-5260-4ca8-abc1-5d2a3a998f8a/markdown -d @bod
 npm run deploy
 ```
 
-Runs the quality gate, then the Vite build, then `wrangler deploy` — a gate failure stops before
-`wrangler`. Requires Wrangler auth and Worker secret `FIREBASE_SERVICE_ACCOUNT_JSON` (already set in
+Runs the quality gate, then `cf build`, then `cf deploy` — a gate failure stops before
+`cf deploy`. Requires `cf auth login` (or `CLOUDFLARE_API_TOKEN`) and Worker secret `FIREBASE_SERVICE_ACCOUNT_JSON` (already set in
 production).
 
 ## Continuous deployment (Cloudflare Workers Builds)
 
 Connect Git so every commit/PR merge to `main` builds and deploys with no CI runners.
 
-1. Cloudflare Dashboard → **Workers & Pages** → Worker **`more-or-less-ops`** (must match `name` in `wrangler.jsonc`).
+1. Cloudflare Dashboard → **Workers & Pages** → Worker **`more-or-less-ops`** (configured in `cloudflare.config.ts`).
 2. **Settings** → **Builds** → **Connect**.
 3. Select GitHub account / org **snaptapp**, repository **more-or-less-admin**.
 4. Build settings:
@@ -215,13 +215,13 @@ Connect Git so every commit/PR merge to `main` builds and deploys with no CI run
 | --- | --- |
 | Production branch | `main` |
 | Build command | `npm run build` |
-| Deploy command | `npx wrangler deploy` |
-| Non-production deploy | `npx wrangler versions upload` (default) |
+| Deploy command | `npx cf deploy` |
+| Non-production deploy | `npx cf workers versions create` |
 | Root directory | `/` (repo root) |
 
-The npm-only migration leaves these unchanged: the build command stays `npm run build` and the deploy command stays `npx wrangler deploy`, so Workers Builds needs no reconfiguration. `npm run build` now runs the [quality gate](#quality-gate) first, so a failing check fails the build here and the deploy command never runs.
+The `cf` migration updates the deploy command to `npx cf deploy` (and non-production deploys to `npx cf workers versions create`) in Workers Builds. `npm run build` runs the [quality gate](#quality-gate) first, so a failing check fails the build here and the deploy command never runs.
 
-1. Keep runtime secrets on the Worker (**Settings → Variables and Secrets**). Do not put `FIREBASE_SERVICE_ACCOUNT_JSON` or `GO_AGENT_SERVICE_ACCOUNT_JSON` in `wrangler.jsonc`. `FIREBASE_WEB_API_KEY` in `vars` is the publishable Firebase web key used by browser sign-in, not a service-account credential. `ADMIN_EMAIL_ALLOWLIST` may be set as a Worker secret of the same name (secret wins over the bootstrap var).
+1. Keep runtime secrets on the Worker (**Settings → Variables and Secrets**). Do not put `FIREBASE_SERVICE_ACCOUNT_JSON` or `GO_AGENT_SERVICE_ACCOUNT_JSON` in `cloudflare.config.ts`. `FIREBASE_WEB_API_KEY` in `worker.env` is the publishable Firebase web key used by browser sign-in, not a service-account credential. `ADMIN_EMAIL_ALLOWLIST` may be set as a Worker secret of the same name (secret wins over the bootstrap var).
 2. Daily Blitz authoring (`/admin/daily`) calls the Go pack factory on Cloud Run (`GO_AGENT_URL` var) and a swappable chat backend (`OPS_CHAT_BACKEND`, default `gemini`) for the strategist. The ops service account needs `roles/run.invoker` on `agent-go` and `roles/aiplatform.user` on project `more-or-less-505908`. Chat never publishes: Apply cards load the editor, Save & Schedule writes `daily_packs`. Autonomous cron (`POST /api/internal/daily-drafts` with `OPS_CRON_SECRET`) writes `daily_pack_drafts` only. Content (`/admin/facts`) uses the same chat rail to enqueue crawls; Fact Foundry is the only `fact_bank` writer. Foundry-generated facts land as `status: pending` (never served/exported) until the banked-fact auditor promotes them — filter the facts list by `pending` to review the unverified queue; a manual "Mark active" is a human-verified promote.
 3. Push or merge to `main` to trigger a production deploy. Preview branches upload a version only.
 
@@ -248,7 +248,7 @@ Single-field equality/`count()` aggregations usually need no new composite index
 
 ## Clef Fact Auto-Triage (`fact_triage/` Sidecar)
 
-The Admin Worker incorporates Cloudflare's native `@cf/cloudflare/clef` (27B parameter decision model) via the `env.AI` binding in `wrangler.jsonc` (`src/lib/admin/clef-triage.server.ts`):
+The Admin Worker incorporates Cloudflare's native `@cf/cloudflare/clef` (27B parameter decision model) via the `env.AI` binding in `cloudflare.config.ts` (`src/lib/admin/clef-triage.server.ts`):
 - **Structured Assessment:** Exposes `triageFactCandidate` (not yet wired into submit/import flows) to assess fact candidates for objective verifiability (`is_objectively_verifiable`, noul), subjectivity (`is_subjective`, noul), and counter-intuitiveness (`surprise_factor`, score 0–3).
 - **Data Boundary & Contract Isolation:** Triage results are written strictly to the sidecar collection `fact_triage/{factId}`. Canonical `facts` documents remain untouched to preserve `ALLOWED_FIELDS` in `fact-admission.ts` and ensure that only the Fact Foundry promoter elevates facts to active status.
 - **Fail-Closed Reporting:** Partial or malformed Clef evaluations mark the record as `status: "triage_failed"` with error details, rather than synthesizing false confidence or default values.

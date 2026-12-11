@@ -20,7 +20,7 @@ Repo checkout (adjust if different):
 
 ```text
 <path>/more-or-less-admin/
-  wrangler.jsonc                    # Worker name: more-or-less-ops → ops.snaptapp.us
+  cloudflare.config.ts              # Worker configuration → ops.snaptapp.us
   .env.example                      # documents OPS_ASSISTANT_SECRET
   notion-workers/
     README.md                       # deploy / env docs
@@ -69,11 +69,11 @@ Call this value `SECRET` below. Do not commit it. Do not put it in chat logs if 
 
 ## Step 2 — Admin Worker (Cloudflare)
 
-From `more-or-less-admin` root (must be Wrangler-authenticated to the account that owns `more-or-less-ops`):
+From `more-or-less-admin` root (must be authenticated with `cf auth login` to the account that owns `more-or-less-ops`):
 
 ```sh
 cd <path>/more-or-less-admin
-npx wrangler secret put OPS_ASSISTANT_SECRET
+npx cf workers secrets update OPS_ASSISTANT_SECRET --worker more-or-less-ops --type secret_text
 # paste SECRET when prompted
 ```
 
