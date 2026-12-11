@@ -2,7 +2,7 @@
 
 Admin portal for More or Less (ops). TanStack Start + React on Cloudflare Workers.
 
-Production: [ops.snaptapp.us](https://ops.snaptapp.us) → Worker `more-or-less-ops`.
+Production: [ops.snaptapp.us](https://ops.snaptapp.us) → Worker `ops-snaptapp-mol`.
 
 ## Stack
 
@@ -70,10 +70,10 @@ behavior skips or downgrades a member. If the gate sees a recognized skip reques
 an "ignored" diagnostic to stderr. `Lint_Step` is deliberately run without `--max-warnings`: 1 or more
 ESLint errors fail the gate, warnings alone (3 today) do not.
 
-**A gate failure blocks the deploy.** Workers Builds project `more-or-less-ops` runs `npm run build`
+**A gate failure blocks the deploy.** Workers Builds project `ops-snaptapp-mol` runs `npm run build`
 and then `npx cf deploy --prebuilt`. A non-zero gate exit fails the build, so the deploy command never
 runs, no new Worker version is uploaded, and the previously deployed version keeps serving
-`ops.snaptapp.us`; the `Workers Builds: more-or-less-ops` check run reports the failure. Locally,
+`ops.snaptapp.us`; the `Workers Builds: ops-snaptapp-mol` check run reports the failure. Locally,
 `npm run deploy` skips `cf deploy` the same way.
 
 **CI.** `.github/workflows/ci.yml` runs on every push: checkout → Node (from `.node-version`) →
@@ -99,16 +99,16 @@ Confirmed by configuration and local scripts:
   a non-zero gate exit means `vite build` never runs.
 - `scripts/quality-gate.mjs` exits with the failing member's status (`process.exit(outcome.exitCode)`)
   and never writes to `dist/` — it produces no build output at all, failing or passing.
-- Workers Builds project `more-or-less-ops` is currently configured with build command `npm run build` and deploy
+- Workers Builds project `ops-snaptapp-mol` is currently configured with build command `npm run build` and deploy
   command `npx wrangler deploy` (target after merge: `npx cf deploy --prebuilt`, see [Continuous deployment](#continuous-deployment-cloudflare-workers-builds)).
   Workers Builds runs the deploy command only after the build command exits 0.
 
 Confirmed by real check runs (`gh api`, GitHub App `cloudflare-workers-and-pages`):
 
-- The check-run name is exactly `Workers Builds: more-or-less-ops`, and its `details_url` points at the
+- The check-run name is exactly `Workers Builds: ops-snaptapp-mol`, and its `details_url` points at the
   Cloudflare build page for that run.
-- 13 of the last 15 commits on `main` carry that check run and every one concluded `success` (most
-  recent: `5f739a4`). Two commits carry no Workers Builds check run at all.
+- Recent runs of that check — on `main` as well as on PR branches — concluded `failure` within the
+  same second they started, so the build log, not the check conclusion, is the only way to see why.
 
 Not yet observed — awaiting a real failing run:
 
@@ -122,7 +122,7 @@ To verify once the gate has landed on `main` and a build has failed:
 
 ```sh
 gh api repos/snaptapp/more-or-less-admin/commits/<sha>/check-runs \
-  --jq '.check_runs[] | select(.name == "Workers Builds: more-or-less-ops") | {conclusion, details_url}'
+  --jq '.check_runs[] | select(.name == "Workers Builds: ops-snaptapp-mol") | {conclusion, details_url}'
 npx cf workers deployments list   # the active version should still be the pre-failure one
 ```
 
@@ -179,10 +179,10 @@ ntn workers exec production_health -d '{"project":"more-or-less"}'
 From the repo root, add `--worker-id 01a0fb75-8c71-77fc-b769-0d2f008a8bd9` on factbank `env` and `exec` commands. Put the same `OPS_ASSISTANT_SECRET` on the live ops Worker:
 
 ```sh
-npx cf workers secrets update OPS_ASSISTANT_SECRET --worker more-or-less-ops --type secret_text
+npx cf workers secrets update OPS_ASSISTANT_SECRET --worker ops-snaptapp-mol --type secret_text
 ```
 
-`ops.snaptapp.us` is served by `more-or-less-ops`, which is configured in `cloudflare.config.ts`. The retired `tanstack-start-app` Worker has no hostname; secrets on it reach nothing. Do not reuse `OPS_CRON_SECRET` or set `OPS_ASSISTANT_ALLOW_CRON_FALLBACK` in production. Do not commit or print either secret.
+`ops.snaptapp.us` is served by `ops-snaptapp-mol`, which is configured in `cloudflare.config.ts`. The retired `tanstack-start-app` Worker has no hostname; secrets on it reach nothing. Do not reuse `OPS_CRON_SECRET` or set `OPS_ASSISTANT_ALLOW_CRON_FALLBACK` in production. Do not commit or print either secret.
 
 The CLI cannot connect workers to the agent or enable their tools. In Notion, open **More-or-Less Ops Assistant** → Settings → Tools and access and enable the worker tools. The instructions themselves are the agent's Instructions page (`fb6dfb7d-5260-4ca8-abc1-5d2a3a998f8a`). Replace that page from `notion-workers/AGENT_INSTRUCTIONS.md`:
 
@@ -206,7 +206,7 @@ production).
 
 Connect Git so every commit/PR merge to `main` builds and deploys with no CI runners.
 
-1. Cloudflare Dashboard → **Workers & Pages** → Worker **`more-or-less-ops`** (configured in `cloudflare.config.ts`).
+1. Cloudflare Dashboard → **Workers & Pages** → Worker **`ops-snaptapp-mol`** (configured in `cloudflare.config.ts`).
 2. **Settings** → **Builds** → **Connect**.
 3. Select GitHub account / org **snaptapp**, repository **more-or-less-admin**.
 4. Build settings:
@@ -225,7 +225,7 @@ The `cf` migration updates the deploy command to `npx cf deploy --prebuilt` (and
 2. Daily Blitz authoring (`/admin/daily`) calls the Go pack factory on Cloud Run (`GO_AGENT_URL` var) and a swappable chat backend (`OPS_CHAT_BACKEND`, default `gemini`) for the strategist. The ops service account needs `roles/run.invoker` on `agent-go` and `roles/aiplatform.user` on project `more-or-less-505908`. Chat never publishes: Apply cards load the editor, Save & Schedule writes `daily_packs`. Autonomous cron (`POST /api/internal/daily-drafts` with `OPS_CRON_SECRET`) writes `daily_pack_drafts` only. Content (`/admin/facts`) uses the same chat rail to enqueue crawls; Fact Foundry is the only `fact_bank` writer. Foundry-generated facts land as `status: pending` (never served/exported) until the banked-fact auditor promotes them — filter the facts list by `pending` to review the unverified queue; a manual "Mark active" is a human-verified promote.
 3. Push or merge to `main` to trigger a production deploy. Preview branches upload a version only.
 
-Alternatively: **Workers & Pages** → **Create** → **Import a repository** → same settings. Worker name must stay `more-or-less-ops` so it continues serving `ops.snaptapp.us`.
+Alternatively: **Workers & Pages** → **Create** → **Import a repository** → same settings. Worker name must stay `ops-snaptapp-mol` so it continues serving `ops.snaptapp.us`.
 
 ## Firestore indexes (occasional)
 
