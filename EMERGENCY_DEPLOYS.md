@@ -1,6 +1,6 @@
 # Emergency deploys
 
-Log of every `Admin_Portal` deploy that bypassed `Quality_Gate` by invoking `npx wrangler deploy`
+Log of every `Admin_Portal` deploy that bypassed `Quality_Gate` by invoking `npx cf deploy`
 directly instead of going through `npm run build` (Workers Builds) or `npm run deploy`.
 
 `Quality_Gate` has no bypass flag, no environment variable, and no branch condition. Skipping it is
@@ -33,7 +33,7 @@ is the record that makes it visible. Requirement 7.15 of the
 ### <UTC timestamp, e.g. 2026-01-14T09:12Z> — <short reason>
 
 - **Commit deployed:** `<full 40-char sha>`
-- **Operator:** <name / GitHub handle of the person who ran `npx wrangler deploy`>
+- **Operator:** <name / GitHub handle of the person who ran `npx cf deploy`>
 - **Reason for bypass:** <what was broken, why it could not wait for a passing gate>
 - **Gate members:**
   | Member | State |

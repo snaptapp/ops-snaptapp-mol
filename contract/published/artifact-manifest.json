@@ -154,7 +154,7 @@
   "files": {
     ".github/scripts/check-fact-bank-baseline.mjs": "bed3c36834c8322e42eace084128ae6c9641fbc03b5e90e6e967743f299995c2",
     ".github/scripts/dispatch-foundry-publication.mjs": "b88b254a1aa07c8c598997721921582f1ec7c1af350e30d021bfc0b9242e76aa",
-    ".github/scripts/foundry-publication-main.mjs": "0714ea121f463709ff1fef8aa23b0a09ce76827174f9f85be44611272b280391",
+    ".github/scripts/foundry-publication-main.mjs": "c25874e71ac8087e8ce915a4bb5c13c8f77d386b060ef3cd6ed37c6bbf7ac498",
     ".github/scripts/open-hydration-pr.sh": "9f9773164c19143d342338a2cdef9a8e735d4e16aa312d34a448590a31dd537a",
     ".github/scripts/prepare-hydration-pr-body.mjs": "96f0ad0de85f350c8fa42e005f6303d1397b1babb15a115f6bc144804d0c0a93",
     ".github/scripts/verify-fact-bank-publication.mjs": "dfc01d75dbe906d48241193da3aa53e28511cee0ea8b57550f967a6ef575f4ee",
@@ -277,7 +277,7 @@
     "src/derivation_statement.ts": "66cadb6271ccb034e5a197f46edcf2a25537043902fad271b5825d732085f3c2",
     "src/derivation_tables_gen.ts": "c36d519eafa27e0b4232ea91d23de2b3d569615c08ffa51111e7667122f91233",
     "src/disputed.ts": "16f7b1388670ad8bdaf6df46e2e203438f37200af3bc67f59267b92c41dddfdd",
-    "src/factbank.ts": "4b46ba1ddfa8894e18dcbbe474abad344877d2d19d9ef393305490cc6fdbeea5",
+    "src/factbank.ts": "1966f4987f347d7015711bf4362feb7f7b18dbe2fd23fbb0d3fbc3674153949e",
     "src/factbank_compact.ts": "6cffce95b5c61e7bccf05766d1faae119775b471a4c0bbaabb883827c8550b8b",
     "src/factbank_precompute.ts": "089f5f1f627cade48584771afa2435b91fa052b36ed6bec115bee84f6c68ff43",
     "src/factquality_registry.ts": "4ae5770879594e16fc91dbdcb0e469ebe413c9d5cdb6d01fddc2058a71d223fd",
@@ -302,5 +302,5 @@
     "tests/fixtures/unit_tables.json": "055248cc42a2afd6bf16d5099f8b72fb9b04f8155f276c1ae26b971555e54140"
   },
   "sourceRepository": "snaptapp/more-or-less",
-  "treeHash": "72ad952b787b2fded6e1a75afd32041e3bf54528ba76cbf0321b546e7e8ac5d0"
+  "treeHash": "ef04883831d34b5bebb1d578ecf1094aeacd4364ba8daccc6a876c2627225b3d"
 }

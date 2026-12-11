@@ -84,6 +84,7 @@ export const SCANNED_EXTENSIONS = Object.freeze([".ts", ".tsx"]);
 
 /** Directories never descended into. */
 const SKIPPED_DIRECTORIES = new Set([
+  ".cloudflare",
   ".git",
   ".output",
   ".wrangler",

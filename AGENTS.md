@@ -4,10 +4,10 @@
 
 ## Critical Invariants
 
-1. **Deploy:** `main` auto-deploys via Workers Builds (`npm run build` → `wrangler deploy`); the build runs the quality gate plus a required upstream freshness check (`SHARED_ARTIFACT_PAT`/`GITHUB_TOKEN`/`GH_TOKEN`; fails closed without credentials, except the Bun-driven Lovable publisher, which gets no build secrets and warns instead). Use `build:dev` for an offline local build. Never bypass a failed gate.
+1. **Deploy:** `main` auto-deploys via Workers Builds (`npm run build` → `cf deploy`); the build runs the quality gate plus a required upstream freshness check (`SHARED_ARTIFACT_PAT`/`GITHUB_TOKEN`/`GH_TOKEN`; fails closed without credentials, except the Bun-driven Lovable publisher, which gets no build secrets and warns instead). Use `build:dev` for an offline local build. Never bypass a failed gate.
 2. **Packages:** npm only, pinned `npm@10.9.8`; `npm ci`, `package-lock.json` only. `.npmrc` needs `ignore-scripts=false`.
 3. **Typecheck:** TypeScript 7 (`typescript7`) for checking; TypeScript 5 for ESLint/AST until tooling converges.
-4. **Secrets:** Service account JSON belongs in Worker secrets, never `wrangler.jsonc`; `FIREBASE_WEB_API_KEY` is publishable. `OPS_ASSISTANT_SECRET` belongs on the live ops Worker `more-or-less-ops` and on the Notion factbank worker, as the same value. Set Notion worker env once with `ntn workers env set`; later `ntn workers deploy` keeps it. Do not print the secret, commit it, reuse `OPS_CRON_SECRET`, or set `OPS_ASSISTANT_ALLOW_CRON_FALLBACK` in production.
+4. **Secrets:** Service account JSON belongs in Worker secrets, never `cloudflare.config.ts`; `FIREBASE_WEB_API_KEY` is publishable. `OPS_ASSISTANT_SECRET` belongs on the live ops Worker `ops-snaptapp-mol` and on the Notion factbank worker, as the same value. Set Notion worker env once with `ntn workers env set`; later `ntn workers deploy` keeps it. Do not print the secret, commit it, reuse `OPS_CRON_SECRET`, or set `OPS_ASSISTANT_ALLOW_CRON_FALLBACK` in production.
 5. **Fact writes:** Indexes live in `more-or-less`. Admin creates/imports/report-adds as `pending` only; Foundry alone promotes to `active`. Follow contract-authorized moderation transitions; subject/angle are immutable. Reconciler alone writes `fact_count`. Admin never writes deployed `fact_bank.json`; players receive changes through export → hydration PR → Worker deployment.
 6. **DDM-4:** Consume exact vendored kernel/tables/adapters/fixtures, never reimplement or hand-edit them; fail closed on local digest or read-only upstream freshness failure. Track compact-bank producer/hydration paths as coverage-only, because deployed game-bank data remains upstream-owned.
 7. **Reconciliation:** Report only, never mutate Firestore or write `fact_count` from reconciliation.
@@ -32,7 +32,7 @@
 npm ci && npm run dev             # Local dev (cp .env.example .env first)
 npm run gate                      # Run Quality_Gate alone (pre-push check)
 npm run build                     # Quality_Gate + freshness check + vite build (Workers Builds command)
-npm run deploy                    # Manual production deploy (build -> wrangler deploy)
+npm run deploy                    # Manual production deploy (build -> cf deploy)
 ```
 
 ## Notion workers (`ntn`)
@@ -63,4 +63,4 @@ ntn workers env set CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=...
 ntn workers exec production_health -d '{"project":"more-or-less"}'
 ```
 
-From the repo root, pass `--worker-id 01a0fb75-8c71-77fc-b769-0d2f008a8bd9` to `env` and `exec` for the factbank worker. The matching Admin secret is `npx wrangler secret put OPS_ASSISTANT_SECRET --name more-or-less-ops`. The hostname `ops.snaptapp.us` is that worker, and `wrangler.jsonc` uses the same name. The retired `tanstack-start-app` Worker serves nothing.
+From the repo root, pass `--worker-id 01a0fb75-8c71-77fc-b769-0d2f008a8bd9` to `env` and `exec` for the factbank worker. The matching Admin secret is `npx cf workers secrets update OPS_ASSISTANT_SECRET --worker ops-snaptapp-mol --type secret_text`. The hostname `ops.snaptapp.us` is that worker, and `cloudflare.config.ts` configures the Worker. The retired `tanstack-start-app` Worker serves nothing.

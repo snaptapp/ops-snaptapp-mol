@@ -34,7 +34,8 @@ src/.generated/
 .env.*
 !.env.example
 
-# Wrangler / Cloudflare
+# Cloudflare / Wrangler
+.cloudflare/
 .wrangler/
 .dev.vars
 
