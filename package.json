@@ -58,6 +58,7 @@
   "scripts": {
     "build": "node scripts/quality-gate.mjs && node scripts/predeploy-freshness.mjs && cf build",
     "build:dev": "node scripts/quality-gate.mjs && node scripts/build-dev.mjs",
+    "build:preview": "node scripts/quality-gate.mjs && node scripts/predeploy-freshness.mjs && node scripts/build-dev.mjs",
     "cf-typegen": "cf workers types",
     "check:artifact-freshness": "node scripts/check-artifact-freshness.mjs",
     "check:artifacts": "node scripts/check-shared-artifacts.mjs",

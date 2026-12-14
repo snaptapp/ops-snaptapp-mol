@@ -54,12 +54,13 @@ contract, run `npm run sync:contract` with the `more-or-less` checkout side by s
 snapshot, then adopt the new state into `shared/` — the drift check fails closed until the copies
 match again.
 
-Two npm scripts invoke the gate:
+The package build commands run the gate first:
 
 ```sh
 npm run gate     # the gate alone — exits with the gate's status, writes no build output
 npm run build    # node scripts/quality-gate.mjs && node scripts/predeploy-freshness.mjs && cf build
-npm run build:dev # quality gate + Vite development-mode preview build
+npm run build:dev # quality gate + offline Vite development-mode preview build
+npm run build:preview # quality gate + upstream freshness check + Vite development-mode preview build
 ```
 
 `npm run deploy` reaches it through `build`. Run `npm run gate` before pushing to reproduce the CI and
@@ -101,14 +102,15 @@ Confirmed by configuration and local scripts:
 - `scripts/quality-gate.mjs` exits with the failing member's status (`process.exit(outcome.exitCode)`)
   and never writes to `dist/` — it produces no build output at all, failing or passing.
 - Workers Builds project `ops-snaptapp-mol` runs build command `npm run build` for production. Its deploy
-  command must be `npx cf deploy --prebuilt`; non-production builds use `npm run build:dev` and deploy
+  command must be `npx cf deploy --prebuilt`; non-production builds use `npm run build:preview` and deploy
   with `npx cf previews deploy --prebuilt` (see [Continuous deployment](#continuous-deployment-cloudflare-workers-builds)).
   Workers Builds runs the deploy command only after the build command exits 0.
 - **Merge order matters.** Keep the existing Wrangler dashboard commands until this PR merges, so builds
   of the old `main` never reach `cf deploy --prebuilt`. Then update both commands to the values above
   before the next build. The merge-triggered build may still use the old Wrangler command and fail because
   this PR removes `wrangler.jsonc` and the `wrangler` dependency; the previously deployed Worker remains
-  active until a successful `cf` deploy.
+  active until a successful `cf` deploy. After changing the dashboard commands, retry the failed merge
+  build or trigger a new build. Updating the commands alone does not retry a failed build.
 
 Confirmed by real check runs (`gh api`, GitHub App `cloudflare-workers-and-pages`):
 
@@ -223,11 +225,11 @@ Connect Git so every commit/PR merge to `main` builds and deploys with no CI run
 | Production branch | `main` |
 | Build command | `npm run build` |
 | Deploy command | `npx cf deploy --prebuilt` |
-| Non-production build command | `npm run build:dev` |
+| Non-production build command | `npm run build:preview` |
 | Non-production deploy | `npx cf previews deploy --prebuilt` |
 | Root directory | `/` (repo root) |
 
-The `cf` migration updates the deploy command to `npx cf deploy --prebuilt` and the non-production deploy command to `npx cf previews deploy --prebuilt` in Workers Builds. Production uses `npm run build`. Non-production uses `npm run build:dev`, which runs the [quality gate](#quality-gate) first and emits preview Build Output in Vite development mode. It invokes Vite directly because `cf build` rejects `--mode` for this detected build command. A failing gate stops the build before either deploy command runs.
+The `cf` migration updates the deploy command to `npx cf deploy --prebuilt` and the non-production deploy command to `npx cf previews deploy --prebuilt` in Workers Builds. Production uses `npm run build`. Non-production uses `npm run build:preview`, which runs the [quality gate](#quality-gate), checks upstream freshness, then emits preview Build Output in Vite development mode. It invokes Vite directly because `cf build` rejects `--mode` for this detected build command. Local offline builds can use `npm run build:dev`, which skips the upstream freshness check. A failing gate or freshness check stops the Workers Builds build before deployment.
 
 1. Keep runtime secrets on the Worker (**Settings → Variables and Secrets**). Do not put `FIREBASE_SERVICE_ACCOUNT_JSON` or `GO_AGENT_SERVICE_ACCOUNT_JSON` in `cloudflare.config.ts`. `FIREBASE_WEB_API_KEY` in `worker.env` is the publishable Firebase web key used by browser sign-in, not a service-account credential. `ADMIN_EMAIL_ALLOWLIST` may be set as a Worker secret of the same name (secret wins over the bootstrap var).
 2. Daily Blitz authoring (`/admin/daily`) calls the Go pack factory on Cloud Run (`GO_AGENT_URL` var) and a swappable chat backend (`OPS_CHAT_BACKEND`, default `gemini`) for the strategist. The ops service account needs `roles/run.invoker` on `agent-go` and `roles/aiplatform.user` on project `more-or-less-505908`. Chat never publishes: Apply cards load the editor, Save & Schedule writes `daily_packs`. Autonomous cron (`POST /api/internal/daily-drafts` with `OPS_CRON_SECRET`) writes `daily_pack_drafts` only. Content (`/admin/facts`) uses the same chat rail to enqueue crawls; Fact Foundry is the only `fact_bank` writer. Foundry-generated facts land as `status: pending` (never served/exported) until the banked-fact auditor promotes them — filter the facts list by `pending` to review the unverified queue; a manual "Mark active" is a human-verified promote.
