@@ -14,7 +14,7 @@
  *     the gate but an error does.
  *   - Requirement 7.1 — Build_Script invokes the Vite build step only if
  *     Quality_Gate exited with status code 0.
- *   - Requirement 7.5 — Deploy_Script skips its `wrangler` invocation when a
+ *   - Requirement 7.5 — Deploy_Script skips its `cf` invocation when a
  *     Quality_Gate member exits non-zero.
  *
  * Approach
@@ -24,7 +24,7 @@
  * the gate-only `gate` script — is exactly the mechanism the design relies on:
  * `&&` prevents `vite build` (the only step that writes `dist/`) from running on
  * a non-zero gate exit, and `deploy` reaches the gate through `build` so the
- * same `&&` skips `wrangler`. To show that the sequencing actually gates, the
+ * same `&&` skips `cf`. To show that the sequencing actually gates, the
  * real `runQualityGate` is driven with a forced-failing fake member (it exits
  * non-zero, so a following `&&` step never runs) and with all-passing fake
  * members (it exits 0, so a following step does run). Driving the runner with
@@ -41,7 +41,7 @@
  * source and once with an error source. The real member definition is also
  * asserted to carry no `--max-warnings`, which is what makes warnings non-fatal.
  *
- * No real `vite build` and no real `wrangler deploy` are ever run.
+ * No real `cf build` and no real `cf deploy` are ever run.
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -181,10 +181,10 @@ describe("Requirement 7.9: the gate-only script runs Quality_Gate alone with no 
     expect(scripts["gate"]).toBe("node scripts/quality-gate.mjs");
   });
 
-  it("does not invoke Vite or wrangler from the gate-only script", () => {
+  it("does not invoke Vite or cf from the gate-only script", () => {
     const gateScript = scripts["gate"] ?? "";
     expect(gateScript).not.toMatch(/vite/);
-    expect(gateScript).not.toMatch(/wrangler/);
+    expect(gateScript).not.toMatch(/\bcf\b/);
   });
 
   it("produces no build output directory when the gate runs to completion", () => {
@@ -203,7 +203,7 @@ describe("Requirement 7.9: the gate-only script runs Quality_Gate alone with no 
 
     // … and it wrote no build output of its own: the classic Vite/Worker output
     // directories do not exist under the root it ran against.
-    for (const buildDir of ["dist", ".output", ".nitro", ".wrangler"]) {
+    for (const buildDir of ["dist", ".output", ".nitro", ".cloudflare", ".wrangler"]) {
       expect(fs.existsSync(path.join(root, buildDir))).toBe(false);
     }
   });
@@ -302,7 +302,7 @@ describe("Requirement 7.1: Build_Script invokes Vite only if the gate exits 0", 
     // preceding exit code: a non-zero gate or freshness exit short-circuits
     // the sequence before any build output is written.
     expect(scripts["build"]).toBe(
-      "node scripts/quality-gate.mjs && node scripts/predeploy-freshness.mjs && vite build",
+      "node scripts/quality-gate.mjs && node scripts/predeploy-freshness.mjs && cf build",
     );
   });
 
@@ -345,27 +345,27 @@ describe("Requirement 7.1: Build_Script invokes Vite only if the gate exits 0", 
 });
 
 // ===========================================================================
-// Requirement 7.5 — Deploy_Script skips wrangler on gate failure
+// Requirement 7.5 — Deploy_Script skips cf on gate failure
 // ===========================================================================
 
-describe("Requirement 7.5: Deploy_Script skips wrangler when the gate fails", () => {
-  it("runs the build (and thus the gate) before wrangler, sequenced with &&", () => {
-    // `deploy` reaches the gate through `build`; the same `&&` that gates Vite
-    // therefore also gates `wrangler deploy`.
-    expect(scripts["deploy"]).toBe("npm run build && wrangler deploy");
+describe("Requirement 7.5: Deploy_Script skips cf when the gate fails", () => {
+  it("runs the build (and thus the gate) before cf, sequenced with &&", () => {
+    // `deploy` reaches the gate through `build`; the same `&&` that gates cf build
+    // therefore also gates `cf deploy`.
+    expect(scripts["deploy"]).toBe("npm run build && cf deploy --prebuilt");
 
-    // The gate must sit inside `build`, ahead of the vite step.
+    // The gate must sit inside `build`, ahead of the cf build step.
     expect(scripts["build"]).toMatch(/^node scripts\/quality-gate\.mjs &&/);
   });
 
-  it("keeps the Workers Builds deploy command shape (npm run build / wrangler deploy)", () => {
+  it("keeps the Workers Builds deploy command shape (npm run build / cf deploy)", () => {
     // Requirement 1.7 / 7.3: the build and deploy commands stay conventional so
-    // Workers Builds needs no reconfiguration; the gate blocks by running first.
+    // Workers Builds runs the gate before deploying.
     expect(scripts["build"]?.startsWith("node scripts/quality-gate.mjs")).toBe(true);
-    expect(scripts["deploy"]?.includes("wrangler deploy")).toBe(true);
+    expect(scripts["deploy"]?.includes("cf deploy")).toBe(true);
   });
 
-  it("exits non-zero on a gate member failure, so the following wrangler step would not run", () => {
+  it("exits non-zero on a gate member failure, so the following cf step would not run", () => {
     const members = markedMembers(["Lockfile_Check", "Typecheck_Step"]);
     const { spawn } = scriptedSpawn({ Lockfile_Check: 2 });
 
@@ -379,7 +379,7 @@ describe("Requirement 7.5: Deploy_Script skips wrangler when the gate fails", ()
     expect(outcome.ok).toBe(false);
     expect(outcome.exitCode).not.toBe(0);
     // The failing first member short-circuits before the second even runs, so a
-    // build wrapping this gate would exit non-zero and `&& wrangler deploy`
+    // build wrapping this gate would exit non-zero and `&& cf deploy`
     // would never be reached.
     expect(outcome.invoked).toEqual(["Lockfile_Check"]);
     expect(outcome.notInvoked).toContain("Typecheck_Step");
