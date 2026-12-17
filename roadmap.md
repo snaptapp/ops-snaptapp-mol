@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current
+- [x] Fix the publishing blocker caused by offline npm metadata lookup; empty-cache clean-install regression and all 785 tests passed, automatic preview build OK, sign-in page loaded without errors. Deployment safeguards unchanged; actual publishing not rerun.
 - [x] Replace Cloudflare production build secret and retry — user confirmed the approved GitHub token was saved; Michael's Cloudflare API (2) retried production build 43e58c39-c80b-403a-981e-90bcf2b9ad04 on main at dbceeda0afbd163a5d8470bd764e6d681e62bee8. All nine gate members and 780 tests passed, upstream freshness passed at 273d16be19628d7f7edc483d8aea94193d6ccb8b, and build/deploy completed successfully on 2026-12-01 at 05:54 UTC.
 - [x] Synchronize shared game artifacts at upstream 273d16be19628d7f7edc483d8aea94193d6ccb8b; 28 artifact destinations verified, live production freshness passed, 22 regression tests passed, and automatic preview build OK.
 - [x] Synchronize shared game artifacts at upstream 0f822c3a3719c86bf4bbcc72b56b9d821f05fb76; exact generated copies and 28 destinations verified, production freshness passed, 771 tests passed, automatic preview build OK.
