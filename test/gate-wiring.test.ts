@@ -302,7 +302,16 @@ describe("Requirement 7.1: Build_Script invokes Vite only if the gate exits 0", 
     // preceding exit code: a non-zero gate or freshness exit short-circuits
     // the sequence before any build output is written.
     expect(scripts["build"]).toBe(
-      "node scripts/quality-gate.mjs && node scripts/predeploy-freshness.mjs && cf build",
+      "node scripts/quality-gate.mjs && node scripts/predeploy-freshness.mjs && cf build && node scripts/prepare-lovable-dist.mjs",
+    );
+  });
+
+  it("packages client and server output after both preview build paths succeed", () => {
+    expect(scripts["build:dev"]).toBe(
+      "node scripts/quality-gate.mjs && node scripts/build-dev.mjs && node scripts/prepare-lovable-dist.mjs",
+    );
+    expect(scripts["build:preview"]).toBe(
+      "node scripts/quality-gate.mjs && node scripts/predeploy-freshness.mjs && node scripts/build-dev.mjs && node scripts/prepare-lovable-dist.mjs",
     );
   });
 

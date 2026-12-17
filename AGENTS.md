@@ -26,6 +26,9 @@
 20. **Test concurrency:** Cap Vitest at two workers so property tests do not exhaust resources shared with the preview; retain existing timeout and assertion budgets.
 
 
+<!-- LOVABLE:BEGIN -->
+- All build scripts copy completed Cloudflare client/server artifacts into `dist/` for Lovable publishing; preserve `.cloudflare` output and run quality/freshness checks before packaging.
+<!-- LOVABLE:END -->
 ## Essential Commands
 
 ```sh
