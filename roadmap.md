@@ -1,8 +1,12 @@
 # Roadmap
 
 ## Current
+- [x] Add dist/client and dist/server packaging after completed builds on all three build paths; fixture tests verify exact copies, stale-output cleanup and incomplete-build rejection. All 789 tests and automatic preview checks passed; quality/freshness checks and canonical artifacts unchanged. Actual publish remains to be retried.
+- [x] Fix the publishing blocker caused by offline npm metadata lookup; empty-cache clean-install regression and all 785 tests passed, automatic preview build OK, sign-in page loaded without errors. Deployment safeguards unchanged; actual publishing not rerun.
+- [x] Replace Cloudflare production build secret and retry — user confirmed the approved GitHub token was saved; Michael's Cloudflare API (2) retried production build 43e58c39-c80b-403a-981e-90bcf2b9ad04 on main at dbceeda0afbd163a5d8470bd764e6d681e62bee8. All nine gate members and 780 tests passed, upstream freshness passed at 273d16be19628d7f7edc483d8aea94193d6ccb8b, and build/deploy completed successfully on 2026-12-01 at 05:54 UTC.
+- [x] Synchronize shared game artifacts at upstream 273d16be19628d7f7edc483d8aea94193d6ccb8b; 28 artifact destinations verified, live production freshness passed, 22 regression tests passed, and automatic preview build OK.
 - [x] Synchronize shared game artifacts at upstream 0f822c3a3719c86bf4bbcc72b56b9d821f05fb76; exact generated copies and 28 destinations verified, production freshness passed, 771 tests passed, automatic preview build OK.
-- [ ] Rerun canonical production build — this sandbox uses automatic preview builds and disallows manual app builds; awaits the canonical Cloudflare build pipeline after code sync.
+- [x] Complete Cloudflare production deployment — ops-snaptapp-mol version 84bccfc3-a8a2-4a47-9a86-94942535dee7 is confirmed active at 100% traffic by the deployment API; successful build and deploy logs match this version. No safeguards bypassed. Separate Lovable publishing still requires a workspace build-time SHARED_ARTIFACT_PAT; runtime Secrets alone are unavailable to publish builds.
 - [x] Apply attached design-system controls across shared exports and dashboard navigation; restore display hierarchy while preserving mobile wrapping and existing actions.
 - [x] Expand MCP with pending-report context and guarded external evidence triage; raise batch limit to 50, generate five-tool manifest, verify source/confirmation/admin/audit safeguards and preview UI.
 - [ ] Verify new triage tools through an external OAuth client on ops.snaptapp.us — requires canonical GitHub-to-Cloudflare deployment and reconnect; no live report mutations were performed during verification.

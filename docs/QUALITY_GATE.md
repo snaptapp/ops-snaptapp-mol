@@ -48,6 +48,11 @@ does not perform network I/O.
   build on a stale handoff; without credentials it refuses the build before
   Vite runs. Provision `SHARED_ARTIFACT_PAT` (the same secret the scheduled
   freshness workflow uses) in the Workers Builds environment. `npm run build:dev` remains the offline local build path.
+  The one exception is the Lovable publisher, which builds the secondary
+  lovable.app copy with Bun and cannot receive build-time secrets: a
+  credential-less build started by Bun outside Workers Builds (`WORKERS_CI`)
+  and GitHub Actions continues with a warning after the full gate. npm-driven
+  and CI builds stay fail-closed, and any build with credentials runs the check.
   The scheduled `shared-artifact-freshness` workflow remains the standing observation layer.
 - The DDM-4 kernel remains the production authority. A stored Firestore block is
   untrusted input: the adapter and caller re-gate it under the current vendored

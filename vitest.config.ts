@@ -32,6 +32,9 @@ export default defineConfig({
     environment: "node",
     include: ["test/**/*.test.ts", "test/**/*.test.tsx"],
     setupFiles: ["./test/setup.ts"],
+    // Keep property tests within their timeout while sharing CPU and memory
+    // with the preview; host CPU count is not a safe concurrency budget.
+    maxWorkers: 2,
     // Whole-suite budget of 120 s (Requirement 6.11); see test/global-setup.ts.
     globalSetup: ["./test/global-setup.ts"],
     // Fail any individual test that has not completed within 10 s

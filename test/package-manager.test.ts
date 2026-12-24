@@ -14,8 +14,9 @@
  * once and cached to keep the suite fast, and no test writes to the tree.
  */
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -143,6 +144,41 @@ describe("competing package-manager files (Requirement 1.3)", () => {
       expect(ignored, `${rule} must be ignored by git`).toContain(rule);
     }
   });
+});
+
+describe("production clean-install consistency", () => {
+  it("keeps lockfile root dependency requirements in sync with the manifest", () => {
+    type Manifest = {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    const manifest = JSON.parse(readRepoFile("package.json")) as Manifest;
+    const lock = JSON.parse(readRepoFile("package-lock.json")) as {
+      packages: Record<string, Manifest>;
+    };
+    const root = lock.packages[""];
+    expect(root).toBeDefined();
+    expect(root?.dependencies).toEqual(manifest.dependencies);
+    expect(root?.devDependencies).toEqual(manifest.devDependencies);
+  });
+
+  it("accepts all locked package versions for an npm clean install with an empty cache", () => {
+    const cache = mkdtempSync(path.join(tmpdir(), "ops-npm-cache-"));
+    try {
+      // npm may need registry metadata to reconcile peer dependencies even for
+      // a dry run. A publisher's empty cache is not a lockfile inconsistency.
+      // Prefer cached data when present, but allow fetching missing metadata.
+      const result = spawnSync("npm", ["ci", "--dry-run", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund", "--cache", cache], {
+        cwd: repoRoot,
+        encoding: "utf8",
+        timeout: 30_000,
+      });
+      expect(result.error).toBeUndefined();
+      expect(result.status, result.stderr).toBe(0);
+    } finally {
+      rmSync(cache, { recursive: true, force: true });
+    }
+  }, 40_000);
 });
 
 describe(".npmrc native-build determinations (Requirement 1.4)", () => {

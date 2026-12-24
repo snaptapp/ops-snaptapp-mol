@@ -6,7 +6,9 @@
     "test/**/*.tsx",
     "vite.config.ts",
     "vitest.config.ts",
-    "eslint.config.js"
+    "eslint.config.js",
+    "cloudflare.config.ts",
+    ".cloudflare/types"
   ],
   "compilerOptions": {
     "target": "ES2022",
