@@ -24,9 +24,11 @@ jobs:
     # uses continue-on-error, and the gate is the final step, so the job
     # conclusion mirrors the Quality_Gate exit code exactly.
     name: Quality gate
-    # GitHub-hosted runner. (Was the laptop ARC scale set `docker-desktop`,
+    # AWS CodeBuild-hosted runner (project ops-snaptapp-mol-gha, stack
+    # snaptapp-codebuild-ci in snaptapp/more-or-less). GitHub-hosted runners
+    # are blocked by org billing. (Was the laptop ARC scale set `docker-desktop`,
     # which left this job queued indefinitely whenever the fleet was offline.)
-    runs-on: ubuntu-latest
+    runs-on: codebuild-ops-snaptapp-mol-gha-${{ github.run_id }}-${{ github.run_attempt }}
     timeout-minutes: 20
     steps:
       - name: Checkout
