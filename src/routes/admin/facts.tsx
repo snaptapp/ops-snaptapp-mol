@@ -447,6 +447,15 @@ function ContentPage() {
                 onClick={async () => {
                   const q = filters.search.trim();
                   if (!q) return;
+                  if (q.length > 200) {
+                    setSemanticResult({
+                      configured: true,
+                      query: q,
+                      hits: [],
+                      error: "query exceeds the 200-character limit",
+                    });
+                    return;
+                  }
                   setSemanticBusy(true);
                   try {
                     const status = FACT_STATUSES.find((s) => s === filters.status);
@@ -458,6 +467,8 @@ function ContentPage() {
                       data: { query: q, status, contentRating, limit: 15 },
                     });
                     setSemanticResult(res);
+                  } catch {
+                    setSemanticResult({ configured: true, query: q, hits: [], error: "atlas_search_unavailable" });
                   } finally {
                     setSemanticBusy(false);
                   }

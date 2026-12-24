@@ -420,7 +420,7 @@ export const fetchDdmCalibration = createServerFn({ method: "POST" }).middleware
         minSamples: z.number().int().min(1).max(1000).optional(),
         anomalyLimit: z.number().int().min(1).max(50).optional(),
       })
-      .parse(data ?? {}),
+      .parse(data),
   )
   .handler(async ({ data }) => {
     const { fetchAtlasDdmCalibration } = await import("./atlas-search.server");

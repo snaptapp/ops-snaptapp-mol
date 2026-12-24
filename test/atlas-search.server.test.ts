@@ -46,7 +46,10 @@ describe("atlas-search.server", () => {
   });
 
   it("forwards Access headers + X-Atlas-Admin-Key and filters valid hits", async () => {
-    const fetchSpy = vi.fn<typeof fetch>(async (_url, init) => {
+    const fetchSpy = vi.fn<typeof fetch>(async (url, init) => {
+      expect(String(url)).toBe("https://relay.example.com/search-claims");
+      expect(init?.method).toBe("POST");
+      expect(JSON.parse(String(init?.body))).toEqual({ query: "deep ocean", limit: 5 });
       const headers = init?.headers as Record<string, string>;
       expect(headers["CF-Access-Client-Id"]).toBe("id-1");
       expect(headers["CF-Access-Client-Secret"]).toBe("sec-1");
@@ -56,6 +59,7 @@ describe("atlas-search.server", () => {
         hits: [
           { fact_id: "f1", question: "Mariana Trench dive depth", specialty: "Deep Sea", score: 0.91 },
           { bad: true },
+          { fact_id: "f2", question: "Malformed specialty", score: 0.5, specialty: { nested: true } },
         ],
       });
     });
@@ -113,6 +117,8 @@ describe("atlas-search.server", () => {
 
     const okFetch = vi.fn<typeof fetch>(async (url, init) => {
       expect(String(url)).toBe("https://relay.example.com/analytics/ddm-calibration");
+      expect(init?.method).toBe("POST");
+      expect(JSON.parse(String(init?.body))).toEqual({ days: 7, minSamples: 10, anomalyLimit: 5 });
       const headers = init?.headers as Record<string, string>;
       expect(headers["CF-Access-Client-Id"]).toBe("id-1");
       expect(headers["CF-Access-Client-Secret"]).toBe("sec-1");
@@ -155,6 +161,19 @@ describe("atlas-search.server", () => {
     ).toEqual({
       configured: true,
       windowDays: 30,
+      bySurprise: [],
+      anomalies: [],
+      error: "atlas_calibration_unavailable",
+    });
+
+    const driftedFetch = vi.fn<typeof fetch>(async () =>
+      Response.json({ windowDays: 7, generatedAt: "2026-12-24T00:00:00.000Z" }),
+    );
+    expect(
+      await fetchAtlasDdmCalibration({ days: 7 }, { ATLAS_RELAY_URL: "http://127.0.0.1:8788" }, driftedFetch),
+    ).toEqual({
+      configured: true,
+      windowDays: 7,
       bySurprise: [],
       anomalies: [],
       error: "atlas_calibration_unavailable",
