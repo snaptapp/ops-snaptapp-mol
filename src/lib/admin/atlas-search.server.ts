@@ -142,11 +142,21 @@ function isFiniteNumber(value: unknown): value is number {
 function isValidHit(raw: unknown): raw is AtlasClaimSearchHit {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
   const hit = raw as Record<string, unknown>;
+  const optionalStrings = [
+    hit.category,
+    hit.sub_category,
+    hit.specialty,
+    hit.status,
+    hit.content_rating,
+    hit.angle,
+    hit.content_fingerprint,
+  ];
   return (
     typeof hit.fact_id === "string" &&
     hit.fact_id.length > 0 &&
     typeof hit.question === "string" &&
-    isFiniteNumber(hit.score)
+    isFiniteNumber(hit.score) &&
+    optionalStrings.every((value) => value === undefined || typeof value === "string")
   );
 }
 
@@ -156,19 +166,19 @@ export interface AtlasSurpriseCalibrationRow {
   correctRate: number;
   timeoutRate: number;
   disputeRate: number;
-  avgLatencyMs: number;
+  avgLatencyMs: number | null;
 }
 
 export interface AtlasQuestionAnomalyRow {
   question_id: string;
   kind: string;
   category: string;
-  surprise_factor: number;
+  surprise_factor?: number;
   samples: number;
   correctRate: number;
   timeoutRate: number;
   disputeRate: number;
-  avgLatencyMs: number;
+  avgLatencyMs: number | null;
 }
 
 export interface AtlasDdmCalibrationRequest {
@@ -195,7 +205,7 @@ function isValidSurpriseRow(raw: unknown): raw is AtlasSurpriseCalibrationRow {
     isFiniteNumber(row.correctRate) &&
     isFiniteNumber(row.timeoutRate) &&
     isFiniteNumber(row.disputeRate) &&
-    isFiniteNumber(row.avgLatencyMs)
+    (row.avgLatencyMs === null || isFiniteNumber(row.avgLatencyMs))
   );
 }
 
@@ -207,12 +217,12 @@ function isValidAnomalyRow(raw: unknown): raw is AtlasQuestionAnomalyRow {
     row.question_id.length > 0 &&
     typeof row.kind === "string" &&
     typeof row.category === "string" &&
-    isFiniteNumber(row.surprise_factor) &&
+    (row.surprise_factor === undefined || isFiniteNumber(row.surprise_factor)) &&
     isFiniteNumber(row.samples) &&
     isFiniteNumber(row.correctRate) &&
     isFiniteNumber(row.timeoutRate) &&
     isFiniteNumber(row.disputeRate) &&
-    isFiniteNumber(row.avgLatencyMs)
+    (row.avgLatencyMs === null || isFiniteNumber(row.avgLatencyMs))
   );
 }
 
@@ -262,12 +272,15 @@ export async function fetchAtlasDdmCalibration(
       bySurprise?: unknown;
       anomalies?: unknown;
     };
+    if (!Array.isArray(body.bySurprise) || !Array.isArray(body.anomalies)) {
+      return { configured: true, windowDays, bySurprise: [], anomalies: [], error: "atlas_calibration_unavailable" };
+    }
     return {
       configured: true,
       windowDays: isFiniteNumber(body.windowDays) ? body.windowDays : windowDays,
       generatedAt: typeof body.generatedAt === "string" ? body.generatedAt : undefined,
-      bySurprise: Array.isArray(body.bySurprise) ? body.bySurprise.filter(isValidSurpriseRow) : [],
-      anomalies: Array.isArray(body.anomalies) ? body.anomalies.filter(isValidAnomalyRow) : [],
+      bySurprise: body.bySurprise.filter(isValidSurpriseRow),
+      anomalies: body.anomalies.filter(isValidAnomalyRow),
     };
   } catch {
     return { configured: true, windowDays, bySurprise: [], anomalies: [], error: "atlas_calibration_unavailable" };
