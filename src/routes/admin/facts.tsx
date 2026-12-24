@@ -9,7 +9,7 @@ import { Button, Card, CardLabel } from "@/index";
 import { ErrorNote, FactStatusBadge, InfoTip, InlineEditorRow, PageHead } from "@/admin/AdminShell";
 import { CrawlQueue, PlaylistsPanel, TopicsPanel } from "@/admin/taxonomyPanels";
 import { FactsBankChat } from "@/admin/FactsBankChat";
-import { exportFactsData, fetchBankObservability, fetchFacts } from "@/lib/admin/content.functions";
+import { exportFactsData, fetchBankObservability, fetchFacts, searchFactsSemantic } from "@/lib/admin/content.functions";
 import { fetchPlaylists, fetchSubjects } from "@/lib/admin/ops.functions";
 import { CONTENT_VIEWS, GENRES, isContentView, matchScopesForGenre } from "@/lib/admin/taxonomy";
 import { FACT_STATUSES } from "../../../shared/fact-lifecycle-contract.gen";
@@ -104,6 +104,7 @@ function ContentPage() {
   const { view: viewParam } = Route.useSearch();
   const view: ContentView = viewParam ?? "facts";
   const list = useServerFn(fetchFacts);
+  const runSemanticSearch = useServerFn(searchFactsSemantic);
   const exportFn = useServerFn(exportFactsData);
   const getBankObservability = useServerFn(fetchBankObservability);
   const getSubjects = useServerFn(fetchSubjects);
@@ -135,6 +136,8 @@ function ContentPage() {
   const [creating, setCreating] = useState(false);
   const [importing, setImporting] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [semanticBusy, setSemanticBusy] = useState(false);
+  const [semanticResult, setSemanticResult] = useState<Awaited<ReturnType<typeof runSemanticSearch>> | null>(null);
 
   const query = useQuery({
     queryKey: ["facts", filters, sort, page, pageSize],
@@ -385,6 +388,44 @@ function ContentPage() {
         {view === "crawl" ? <CrawlQueue /> : null}
         {view === "facts" ? (
           <>
+            {semanticResult ? (
+              <Card>
+                <div className="admin-page-head">
+                  <CardLabel>Atlas semantic matches ({semanticResult.query})</CardLabel>
+                  <Button size="sm" variant="ghost" onClick={() => setSemanticResult(null)}>
+                    Dismiss
+                  </Button>
+                </div>
+                {!semanticResult.configured ? (
+                  <p className="admin-empty">Atlas semantic search is not configured in this environment.</p>
+                ) : semanticResult.error ? (
+                  <p className="admin-empty">Atlas semantic search temporarily unavailable ({semanticResult.error}).</p>
+                ) : semanticResult.hits.length === 0 ? (
+                  <p className="admin-empty">No semantic matches found.</p>
+                ) : (
+                  <div style={{ display: "grid", gap: "var(--ds-arena-space-2)" }}>
+                    {semanticResult.hits.map((hit) => (
+                      <div key={hit.fact_id} className="admin-bar-row" style={{ gridTemplateColumns: "minmax(0, 2fr) auto auto" }}>
+                        <span>
+                          <strong>{hit.specialty || "General"}</strong>: {hit.question}
+                        </span>
+                        <span>{hit.score.toFixed(2)}</span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            setPage(1);
+                            setFilters({ ...filters, search: hit.question });
+                          }}
+                        >
+                          Filter
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            ) : null}
 
             <div className="admin-toolbar">
               <label className="admin-field" style={{ flex: "1 1 240px" }}>
@@ -399,6 +440,31 @@ function ContentPage() {
                   }}
                 />
               </label>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={!filters.search.trim() || semanticBusy}
+                onClick={async () => {
+                  const q = filters.search.trim();
+                  if (!q) return;
+                  setSemanticBusy(true);
+                  try {
+                    const status = FACT_STATUSES.find((s) => s === filters.status);
+                    const contentRating =
+                      filters.contentRating === "standard" || filters.contentRating === "after_dark"
+                        ? filters.contentRating
+                        : undefined;
+                    const res = await runSemanticSearch({
+                      data: { query: q, status, contentRating, limit: 15 },
+                    });
+                    setSemanticResult(res);
+                  } finally {
+                    setSemanticBusy(false);
+                  }
+                }}
+              >
+                {semanticBusy ? "Searching…" : "Semantic search"}
+              </Button>
               <label className="admin-field" style={{ flex: "0 1 200px" }}>
                 <span>Genre</span>
                 <select

@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import { Badge, Button, Card, CardLabel, CardTitle } from "@/index";
 import { ErrorNote, PageHead } from "@/admin/AdminShell";
-import { fetchGameAnalytics, fetchLaunchAnalytics, fetchQuestionTelemetry, flagQuestionTelemetry } from "@/lib/admin/ops.functions";
+import { fetchDdmCalibration, fetchGameAnalytics, fetchLaunchAnalytics, fetchQuestionTelemetry, flagQuestionTelemetry } from "@/lib/admin/ops.functions";
 import { fetchSearchConsole } from "@/lib/admin/site-analytics.functions";
 import type { LaunchModeSummary } from "@/lib/admin/launch-analytics";
 
@@ -347,6 +347,7 @@ function SearchConsole() {
 function AnalyticsPage() {
   const load = useServerFn(fetchGameAnalytics);
   const loadQuestions = useServerFn(fetchQuestionTelemetry);
+  const loadCalibration = useServerFn(fetchDdmCalibration);
   const loadLaunch = useServerFn(fetchLaunchAnalytics);
   const flagQuestion = useServerFn(flagQuestionTelemetry);
   const [days, setDays] = useState(7);
@@ -377,6 +378,11 @@ function AnalyticsPage() {
   const questions = useQuery({
     queryKey: ["question-telemetry", days],
     queryFn: () => loadQuestions({ data: { days: days as 7 | 30 | 90 } }),
+    retry: false,
+  });
+  const calibration = useQuery({
+    queryKey: ["ddm-calibration", days],
+    queryFn: () => loadCalibration({ data: { days: days === 30 || days === 90 ? days : 7 } }),
     retry: false,
   });
 
@@ -501,6 +507,39 @@ function AnalyticsPage() {
               </div>
             ))}
           </Card>
+          {calibration.data?.configured ? (
+            <Card>
+              <CardTitle>DDM calibration (Atlas)</CardTitle>
+              <p style={{ color: "var(--ds-arena-color-text-muted)", fontSize: 13 }}>
+                Rolling {calibration.data.windowDays}-day surprise-tier calibration from Atlas Time Series telemetry.
+              </p>
+              {calibration.data.error ? (
+                <p className="admin-empty">Atlas calibration temporarily unavailable ({calibration.data.error}).</p>
+              ) : null}
+              {calibration.data.bySurprise.map((row) => (
+                <div key={row.surprise_factor} className="admin-bar-row admin-question-row" style={{ gridTemplateColumns: "minmax(0, 1.5fr) repeat(4, auto)" }}>
+                  <span>Surprise {row.surprise_factor}</span>
+                  <span>{row.samples} rounds</span>
+                  <span>{Math.round(row.correctRate * 100)}% correct</span>
+                  <span>{Math.round(row.disputeRate * 100)}% disputed</span>
+                  <span>{Math.round(row.avgLatencyMs)} ms</span>
+                </div>
+              ))}
+              {calibration.data.anomalies.length > 0 ? (
+                <>
+                  <CardLabel>Flagged anomalies</CardLabel>
+                  {calibration.data.anomalies.map((row) => (
+                    <div key={row.question_id} className="admin-bar-row admin-question-row" style={{ gridTemplateColumns: "minmax(0, 2fr) repeat(3, auto)" }}>
+                      <span>{row.question_id} ({row.category})</span>
+                      <span>{row.samples} rounds</span>
+                      <span>{Math.round(row.correctRate * 100)}% correct</span>
+                      <span>{Math.round(row.disputeRate * 100)}% disputed</span>
+                    </div>
+                  ))}
+                </>
+              ) : null}
+            </Card>
+          ) : null}
         </>
       ) : null}
       <SearchConsole />
