@@ -52,3 +52,4 @@ src/.generated/
 
 # Lovable sandbox workspace directory
 .workspace/
+/.cloudflare/output

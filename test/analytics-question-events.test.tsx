@@ -17,7 +17,7 @@ vi.mock("@tanstack/react-query", () => ({
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/admin/ops.functions", () => ({
-  fetchGameAnalytics: vi.fn(), fetchLaunchAnalytics: vi.fn(), fetchQuestionTelemetry: vi.fn(), flagQuestionTelemetry: harness.flag,
+  fetchDdmCalibration: vi.fn(), fetchGameAnalytics: vi.fn(), fetchLaunchAnalytics: vi.fn(), fetchQuestionTelemetry: vi.fn(), flagQuestionTelemetry: harness.flag,
 }));
 vi.mock("@/lib/admin/site-analytics.functions", () => ({ fetchSearchConsole: vi.fn() }));
 vi.mock("@/admin/AdminShell", () => ({ ErrorNote: "div", PageHead: "div" }));
