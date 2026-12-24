@@ -52,6 +52,21 @@ export const fetchFacts = createServerFn({ method: "POST" }).middleware([authMid
     return listFacts(data);
   });
 
+const semanticSearchInput = z.object({
+  query: z.string().trim().min(1).max(200),
+  status: z.enum(FACT_STATUSES).optional(),
+  contentRating: z.enum(["standard", "after_dark"]).optional(),
+  specialty: z.string().trim().min(1).max(120).optional(),
+  limit: z.number().int().min(1).max(40).optional(),
+});
+
+export const searchFactsSemantic = createServerFn({ method: "POST" }).middleware([authMiddleware])
+  .inputValidator((data: unknown) => semanticSearchInput.parse(data))
+  .handler(async ({ data }) => {
+    const { searchAtlasClaims } = await import("./atlas-search.server");
+    return searchAtlasClaims(data);
+  });
+
 export const exportFactsData = createServerFn({ method: "POST" }).middleware([authMiddleware])
   .inputValidator((data: unknown) => listInput.parse(data))
   .handler(async ({ data }) => {

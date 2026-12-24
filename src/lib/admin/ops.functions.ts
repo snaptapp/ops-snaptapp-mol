@@ -411,3 +411,18 @@ export const flagQuestionTelemetry = createServerFn({ method: "POST" }).middlewa
     await logAdminAction(context.user, { action: "telemetry.flag_for_review", targetType: "report", targetId: result.reportId, details: `Flagged ${data.questionId} from ${data.days}-day signed telemetry` });
     return result;
   });
+
+export const fetchDdmCalibration = createServerFn({ method: "POST" }).middleware([authMiddleware])
+  .inputValidator((data: unknown) =>
+    z
+      .object({
+        days: z.union([z.literal(7), z.literal(30), z.literal(90)]).optional(),
+        minSamples: z.number().int().min(1).max(1000).optional(),
+        anomalyLimit: z.number().int().min(1).max(50).optional(),
+      })
+      .parse(data ?? {}),
+  )
+  .handler(async ({ data }) => {
+    const { fetchAtlasDdmCalibration } = await import("./atlas-search.server");
+    return fetchAtlasDdmCalibration(data);
+  });
