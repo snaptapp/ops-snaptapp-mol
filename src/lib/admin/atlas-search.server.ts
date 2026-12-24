@@ -166,19 +166,19 @@ export interface AtlasSurpriseCalibrationRow {
   correctRate: number;
   timeoutRate: number;
   disputeRate: number;
-  avgLatencyMs: number;
+  avgLatencyMs: number | null;
 }
 
 export interface AtlasQuestionAnomalyRow {
   question_id: string;
   kind: string;
   category: string;
-  surprise_factor: number;
+  surprise_factor?: number;
   samples: number;
   correctRate: number;
   timeoutRate: number;
   disputeRate: number;
-  avgLatencyMs: number;
+  avgLatencyMs: number | null;
 }
 
 export interface AtlasDdmCalibrationRequest {
@@ -205,7 +205,7 @@ function isValidSurpriseRow(raw: unknown): raw is AtlasSurpriseCalibrationRow {
     isFiniteNumber(row.correctRate) &&
     isFiniteNumber(row.timeoutRate) &&
     isFiniteNumber(row.disputeRate) &&
-    isFiniteNumber(row.avgLatencyMs)
+    (row.avgLatencyMs === null || isFiniteNumber(row.avgLatencyMs))
   );
 }
 
@@ -217,12 +217,12 @@ function isValidAnomalyRow(raw: unknown): raw is AtlasQuestionAnomalyRow {
     row.question_id.length > 0 &&
     typeof row.kind === "string" &&
     typeof row.category === "string" &&
-    isFiniteNumber(row.surprise_factor) &&
+    (row.surprise_factor === undefined || isFiniteNumber(row.surprise_factor)) &&
     isFiniteNumber(row.samples) &&
     isFiniteNumber(row.correctRate) &&
     isFiniteNumber(row.timeoutRate) &&
     isFiniteNumber(row.disputeRate) &&
-    isFiniteNumber(row.avgLatencyMs)
+    (row.avgLatencyMs === null || isFiniteNumber(row.avgLatencyMs))
   );
 }
 

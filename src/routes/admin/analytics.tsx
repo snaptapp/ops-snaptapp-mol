@@ -522,7 +522,7 @@ function AnalyticsPage() {
                   <span>{row.samples} rounds</span>
                   <span>{Math.round(row.correctRate * 100)}% correct</span>
                   <span>{Math.round(row.disputeRate * 100)}% disputed</span>
-                  <span>{Math.round(row.avgLatencyMs)} ms</span>
+                  <span>{row.avgLatencyMs === null ? "latency n/a" : `${Math.round(row.avgLatencyMs)} ms`}</span>
                 </div>
               ))}
               {calibration.data.anomalies.length > 0 ? (

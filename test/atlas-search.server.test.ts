@@ -128,6 +128,7 @@ describe("atlas-search.server", () => {
         generatedAt: "2026-12-24T00:00:00.000Z",
         bySurprise: [
           { surprise_factor: 2, samples: 40, correctRate: 0.62, timeoutRate: 0.05, disputeRate: 0.01, avgLatencyMs: 3100 },
+          { surprise_factor: 1, samples: 8, correctRate: 0.5, timeoutRate: 0, disputeRate: 0, avgLatencyMs: null },
           { surprise_factor: "bad" },
         ],
         anomalies: [
@@ -149,7 +150,8 @@ describe("atlas-search.server", () => {
     );
     expect(res.configured).toBe(true);
     expect(res.windowDays).toBe(7);
-    expect(res.bySurprise.length).toBe(1);
+    expect(res.bySurprise.length).toBe(2);
+    expect(res.bySurprise[1]?.avgLatencyMs).toBeNull();
     expect(res.anomalies.length).toBe(1);
     expect(res.anomalies[0]?.question_id).toBe("f-bad");
 
