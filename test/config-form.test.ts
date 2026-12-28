@@ -12,7 +12,7 @@ const SERVER = {
   enableBannerAds: false,
   allowedEmails: ["@example.com"],
   modeVisibility: {
-    solitaire: true, arena: true, octagon: false, standard: false, cutthroat: false,
+    solitaire: true, arena: true, private_party: true, octagon: false, standard: false, cutthroat: false,
     daily: false, versus: false, blitz: false, party: false,
   },
   customParameters: { min_app_version: { value: "1.2.0", valueType: "STRING" as const, description: undefined } },

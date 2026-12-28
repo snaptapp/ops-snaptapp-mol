@@ -12,6 +12,7 @@
 export const GAME_MODE_IDS = [
   "solitaire",
   "arena",
+  "private_party",
   "octagon",
   "standard",
   "cutthroat",
@@ -35,6 +36,7 @@ export interface GameModeDescriptor {
 export const GAME_MODES: readonly GameModeDescriptor[] = [
   { id: "solitaire", label: "Solitaire", group: "launch", description: "60-second solo run. Client-scored, self-reported." },
   { id: "arena", label: "Arena", group: "launch", description: "Scheduled 5-minute-slot event, server-ranked. Also needs Worker admission." },
+  { id: "private_party", label: "Private Party", group: "launch", description: "Invite-only friend room with share code." },
   { id: "octagon", label: "Octagon", group: "launch", description: "Scheduled 10-minute-slot elimination event. Also needs Worker admission." },
   { id: "standard", label: "Classic", group: "legacy", description: "Standard 5-round solo game." },
   { id: "cutthroat", label: "Cutthroat", group: "legacy", description: "Sudden-death solo game." },

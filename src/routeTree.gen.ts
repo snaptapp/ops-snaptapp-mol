@@ -30,6 +30,7 @@ import { Route as AdminTaxonomyRouteImport } from './routes/admin/taxonomy'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiInternalDailyDraftsRouteImport } from './routes/api/internal/daily-drafts'
 import { Route as ApiPublicFirebaseConfigRouteImport } from './routes/api/public/firebase-config'
+import { Route as ApiPublicRemoteConfigRouteImport } from './routes/api/public/remote-config'
 import { Route as ApiInternalOpsAnalyticsActionRouteImport } from './routes/api/internal/ops/analytics/$action'
 import { Route as ApiInternalOpsAuditActionRouteImport } from './routes/api/internal/ops/audit/$action'
 import { Route as ApiInternalOpsConfigActionRouteImport } from './routes/api/internal/ops/config/$action'
@@ -146,6 +147,11 @@ const ApiPublicFirebaseConfigRoute = ApiPublicFirebaseConfigRouteImport.update({
   path: '/api/public/firebase-config',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRemoteConfigRoute = ApiPublicRemoteConfigRouteImport.update({
+  id: '/api/public/remote-config',
+  path: '/api/public/remote-config',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInternalOpsAnalyticsActionRoute =
   ApiInternalOpsAnalyticsActionRouteImport.update({
     id: '/api/internal/ops/analytics/$action',
@@ -223,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/internal/daily-drafts': typeof ApiInternalDailyDraftsRoute
   '/api/public/firebase-config': typeof ApiPublicFirebaseConfigRoute
+  '/api/public/remote-config': typeof ApiPublicRemoteConfigRoute
   '/api/internal/ops/analytics/$action': typeof ApiInternalOpsAnalyticsActionRoute
   '/api/internal/ops/audit/$action': typeof ApiInternalOpsAuditActionRoute
   '/api/internal/ops/config/$action': typeof ApiInternalOpsConfigActionRoute
@@ -254,6 +261,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/internal/daily-drafts': typeof ApiInternalDailyDraftsRoute
   '/api/public/firebase-config': typeof ApiPublicFirebaseConfigRoute
+  '/api/public/remote-config': typeof ApiPublicRemoteConfigRoute
   '/api/internal/ops/analytics/$action': typeof ApiInternalOpsAnalyticsActionRoute
   '/api/internal/ops/audit/$action': typeof ApiInternalOpsAuditActionRoute
   '/api/internal/ops/config/$action': typeof ApiInternalOpsConfigActionRoute
@@ -287,6 +295,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/internal/daily-drafts': typeof ApiInternalDailyDraftsRoute
   '/api/public/firebase-config': typeof ApiPublicFirebaseConfigRoute
+  '/api/public/remote-config': typeof ApiPublicRemoteConfigRoute
   '/api/internal/ops/analytics/$action': typeof ApiInternalOpsAnalyticsActionRoute
   '/api/internal/ops/audit/$action': typeof ApiInternalOpsAuditActionRoute
   '/api/internal/ops/config/$action': typeof ApiInternalOpsConfigActionRoute
@@ -321,6 +330,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/internal/daily-drafts'
     | '/api/public/firebase-config'
+    | '/api/public/remote-config'
     | '/api/internal/ops/analytics/$action'
     | '/api/internal/ops/audit/$action'
     | '/api/internal/ops/config/$action'
@@ -352,6 +362,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/internal/daily-drafts'
     | '/api/public/firebase-config'
+    | '/api/public/remote-config'
     | '/api/internal/ops/analytics/$action'
     | '/api/internal/ops/audit/$action'
     | '/api/internal/ops/config/$action'
@@ -384,6 +395,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/internal/daily-drafts'
     | '/api/public/firebase-config'
+    | '/api/public/remote-config'
     | '/api/internal/ops/analytics/$action'
     | '/api/internal/ops/audit/$action'
     | '/api/internal/ops/config/$action'
@@ -405,6 +417,7 @@ export interface RootRouteChildren {
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiInternalDailyDraftsRoute: typeof ApiInternalDailyDraftsRoute
   ApiPublicFirebaseConfigRoute: typeof ApiPublicFirebaseConfigRoute
+  ApiPublicRemoteConfigRoute: typeof ApiPublicRemoteConfigRoute
   ApiInternalOpsAnalyticsActionRoute: typeof ApiInternalOpsAnalyticsActionRoute
   ApiInternalOpsAuditActionRoute: typeof ApiInternalOpsAuditActionRoute
   ApiInternalOpsConfigActionRoute: typeof ApiInternalOpsConfigActionRoute
@@ -565,6 +578,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFirebaseConfigRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/remote-config': {
+      id: '/api/public/remote-config'
+      path: '/api/public/remote-config'
+      fullPath: '/api/public/remote-config'
+      preLoaderRoute: typeof ApiPublicRemoteConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/internal/ops/analytics/$action': {
       id: '/api/internal/ops/analytics/$action'
       path: '/api/internal/ops/analytics/$action'
@@ -674,6 +694,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiInternalDailyDraftsRoute: ApiInternalDailyDraftsRoute,
   ApiPublicFirebaseConfigRoute: ApiPublicFirebaseConfigRoute,
+  ApiPublicRemoteConfigRoute: ApiPublicRemoteConfigRoute,
   ApiInternalOpsAnalyticsActionRoute: ApiInternalOpsAnalyticsActionRoute,
   ApiInternalOpsAuditActionRoute: ApiInternalOpsAuditActionRoute,
   ApiInternalOpsConfigActionRoute: ApiInternalOpsConfigActionRoute,
