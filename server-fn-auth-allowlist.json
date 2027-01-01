@@ -95,7 +95,7 @@
       "routeId": "/api/public/remote-config",
       "methods": ["OPTIONS", "GET"],
       "mechanism": "public by design: no authorization. Returns only client-facing Remote Config values (mode visibility, ad and review-prompt settings, topic suggestions); allowed_emails, ETag, version and other custom parameters are never copied into the response. The service account never leaves the server.",
-      "reason": "The phone app reads its settings before, and without, any sign-in. Read-only, with CORS and a 60-second edge cache."
+      "reason": "The phone app reads its settings before, and without, any sign-in. Read-only, with CORS and a 60-second Cache-Control header."
     }
   ]
 }
