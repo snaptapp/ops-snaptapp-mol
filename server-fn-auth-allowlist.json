@@ -88,6 +88,14 @@
       "methods": ["GET"],
       "mechanism": "public by design: no authorization. Returns only publishable Firebase web config values (FIREBASE_WEB_API_KEY, derived authDomain, projectId) with Cache-Control: private, max-age=300; the service account never leaves the server.",
       "reason": "The sign-in form needs this config before any token exists — a server function would run the auth middleware, which itself depends on this config to mint a token, so gating it would deadlock login."
+    },
+    {
+      "symbol": "Route",
+      "path": "src/routes/api/public/remote-config.ts",
+      "routeId": "/api/public/remote-config",
+      "methods": ["OPTIONS", "GET"],
+      "mechanism": "public by design: no authorization. Returns only client-facing Remote Config values (mode visibility, ad and review-prompt settings, topic suggestions); allowed_emails, ETag, version and other custom parameters are never copied into the response. The service account never leaves the server.",
+      "reason": "The phone app reads its settings before, and without, any sign-in. Read-only, with CORS and a 60-second edge cache."
     }
   ]
 }

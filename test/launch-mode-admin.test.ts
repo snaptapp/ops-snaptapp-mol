@@ -30,7 +30,7 @@ describe("mode visibility", () => {
     expect(visibility.solitaire).toBe(false);
     expect(visibility.octagon).toBe(false);
     expect([...MODE_VISIBILITY_KEYS]).toContain("mode_party_visible");
-    expect(MODE_VISIBILITY_KEYS.size).toBe(9);
+    expect(MODE_VISIBILITY_KEYS.size).toBe(10);
   });
 
   it("writes only changed modes and keeps conditional overrides", () => {
